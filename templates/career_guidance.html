@@ -1,423 +1,190 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>CareerPilot AI - Career Guidance</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
-    <link href="/static/style.css" rel="stylesheet">
-</head>
-<body>
-    <nav class="navbar navbar-expand-lg navbar-dark bg-primary fixed-top shadow-sm">
-        <div class="container">
-            <a class="navbar-brand fw-bold" href="{{ url_for('dashboard') }}">
-                <i class="bi bi-robot me-2"></i>CareerPilot AI
-            </a>
-            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
-                <span class="navbar-toggler-icon"></span>
-            </button>
-            <div class="collapse navbar-collapse" id="navbarNav">
-                <ul class="navbar-nav ms-auto">
-                    <li class="nav-item">
-                        <a class="nav-link" href="{{ url_for('dashboard') }}">Dashboard</a>
-                    </li>
-                </ul>
+{% extends 'base.html' %}
+
+{% block title %}Career Guidance Chatbot - CareerPilot AI{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <!-- Header -->
+            <div class="text-center mb-4">
+                <div class="mb-3">
+                    <i class="bi bi-chat-dots-fill text-primary" style="font-size: 3rem;"></i>
+                </div>
+                <h1 class="display-5 fw-bold mb-2">Career Guidance Chatbot</h1>
+                <p class="lead text-muted">Answer 10 questions to get personalized engineering career recommendations.</p>
             </div>
-        </div>
-    </nav>
 
-    <main class="pt-5">
-        {% with messages = get_flashed_messages(with_categories=true) %}
-            {% if messages %}
-                <div class="container mt-3">
-                    {% for category, message in messages %}
-                        <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
-                            {{ message }}
-                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-                        </div>
-                    {% endfor %}
-                </div>
-            {% endif %}
-        {% endwith %}
-
-        <div class="container py-4">
-            {% if not completed %}
-                <!-- Career Guidance Chatbot Form -->
-                <div class="card border-0 shadow-sm mb-4">
-                    <div class="card-body p-4">
-                        <h3 class="fw-bold mb-3"><i class="bi bi-chat-dots me-2"></i>Career Guidance Chatbot</h3>
-                        <p class="text-muted mb-4">Answer 10 questions about your background and preferences. Based on your answers, you'll receive personalized career recommendations for engineering roles.</p>
-                        
-                        <form id="careerForm">
-                            <!-- Question will be inserted here by JS -->
-                            <div id="question-container">
-                                <!-- Default start message -->
-                                <div class="alert alert-info">
-                                    <i class="bi bi-info-circle me-2"></i>
-                                    Click "Start Career Guidance" from the dashboard to begin.
-                                </div>
-                            </div>
-                            
-                            <div class="mt-4">
-                                <button type="submit" class="btn btn-primary w-100" id="submitBtn">
-                                    <i class="bi bi-arrow-right me-2"></i>Submit Answer
-                                </button>
-                            </div>
-                        </form>
+            <!-- Progress -->
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-body py-3">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span class="fw-bold" id="progress-text">Question {{ current_index + 1 }} of {{ total }}</span>
+                        <span class="badge bg-primary">{{ current_index + 1 }}/{{ total }}</span>
+                    </div>
+                    <div class="progress" style="height: 8px;">
+                        <div class="progress-bar bg-primary" role="progressbar" style="width: {{ ((current_index + 1) / total) * 100 }}%"></div>
                     </div>
                 </div>
-                
-            {% elif step == 'complete' %}
-                <!-- Results Page -->
-                <div class="card border-0 shadow-sm mb-4">
-                    <div class="card-body p-4">
-                        <h3 class="fw-bold mb-3"><i class="bi bi-trophy me-2"></i>Your Career Recommendations</h3>
-                        <p class="text-muted">Based on your answers, here are the best engineering career paths for you:</p>
-                        
-                        <div id="recommendations">
-                            <!-- Will be populated by JS -->
-                        </div>
-                        
-                        <div class="mt-4">
-                            <a href="{{ url_for('resume_maker') }}" class="btn btn-success">
-                                <i class="bi bi-file-text me-2"></i>Go to Resume Maker
-                            </a>
-                            <a href="{{ url_for('dashboard') }}" class="btn btn-outline-primary">
-                                <i class="bi bi-arrow-circle-left me-2"></i>Start Over
-                            </a>
-                        </div>
-                    </div>
-                </div>
-                
-            {% else %}
-                <!-- Current Question -->
-                <input type="hidden" id="question-index" value="{{ current_index }}">
-                <input type="hidden" id="total-questions" value="{{ total }}">
-                
-                <div class="card border-0 shadow-sm mb-4">
-                    <div class="card-body p-4">
-                        <div class="d-flex justify-content-between align-items-center mb-3">
-                            <h3 class="fw-bold"><i class="bi bi-chat-dots me-2"></i>Question {{ current_index + 1 }} of {{ total }}</h3>
-                            <small id="question-progress" class="text-muted">Answer all 10 questions for best results</small>
-                        </div>
-                        
-                        <p class="question-text mb-4">{{ question.question }}</p>
-                        
+            </div>
+
+            <!-- Question Card -->
+            <div class="card border-0 shadow-sm" id="question-card">
+                <div class="card-body p-4">
+                    <h4 class="fw-bold mb-4" id="question-text">{{ question.question }}</h4>
+                    
+                    <div id="answer-input">
                         {% if question.type == 'select' %}
-                            <div class="mb-3">
-                                <select class="form-select" id="answer-select">
-                                    <option value="" disabled selected>Select an option...</option>
-                                    {% for opt in question.options %}
-                                    <option value="{{ opt }}">{{ opt }}</option>
-                                    {% endfor %}
-                                </select>
-                            </div>
+                            <select class="form-select form-select-lg" id="answer-select">
+                                <option value="" disabled selected>Select an option...</option>
+                                {% for opt in question.options %}
+                                <option value="{{ opt }}">{{ opt }}</option>
+                                {% endfor %}
+                            </select>
                         {% elif question.type == 'multi_select' %}
-                            <div class="mb-3">
-                                <div id="multi-select-options">
-                                    {% for opt in question.options %}
-                                    <div class="form-check">
-                                        <input class="form-check-input" type="checkbox" name="option" id="option{{ loop.index }}" value="{{ opt }}">
-                                        <label class="form-check-label" for="option{{ loop.index }}">
-                                            {{ opt }}
-                                        </label>
-                                    </div>
-                                    {% endfor %}
+                            <div id="multi-select-options">
+                                {% for opt in question.options %}
+                                <div class="form-check mb-2">
+                                    <input class="form-check-input" type="checkbox" name="option" id="option{{ loop.index }}" value="{{ opt }}">
+                                    <label class="form-check-label" for="option{{ loop.index }}">{{ opt }}</label>
                                 </div>
+                                {% endfor %}
                             </div>
+                            <small class="text-muted">Select all that apply</small>
                         {% elif question.type == 'number' %}
-                            <div class="mb-3">
-                                <input type="number" class="form-control" id="answer-number" min="{{ question.min }}" max="{{ question.max }}" step="{{ question.step }}" placeholder="Enter a number">
-                            </div>
+                            <input type="number" class="form-control form-control-lg" id="answer-number" 
+                                   min="{{ question.min }}" max="{{ question.max }}" step="{{ question.step }}" 
+                                   placeholder="Enter a number (e.g., 80000)">
                         {% endif %}
-                        
-                        <div class="mt-4">
-                            <button type="button" class="btn btn-primary" id="submit-answer-btn">
-                                <i class="bi bi-arrow-right me-2"></i>Submit Answer
-                            </button>
-                        </div>
                     </div>
-                </div>
-            {% endif %}
-        </div>
-    </main>
 
-    <footer class="bg-light py-4 mt-5">
-        <div class="container text-center text-muted">
-            <small>CareerPilot AI - Career Guidance Chatbot</small>
-        </div>
-    </footer>
-
-    <script>
-        // Initialize the chatbot
-        document.addEventListener('DOMContentLoaded', () => {
-            const currentIndex = {{ current_index }};
-            const total = {{ total }};
-            const completed = {{ completed }};
-            const step = {{ step || 0 }};
-            
-            const questionIndexInput = document.getElementById('question-index');
-            const totalQuestionsInput = document.getElementById('total-questions');
-            const questionContainer = document.getElementById('question-container');
-            const submitBtn = document.getElementById('submitBtn');
-            const submitAnswerBtn = document.getElementById('submit-answer-btn');
-            
-            const questions = [
-                {
-                    id: 1,
-                    question: 'What is your highest level of education or current education status?',
-                    type: 'select',
-                    options: ['High School', "Bachelor's Degree", "Master's Degree", 'PhD', 'Diploma/Associate', 'Currently Studying']
-                },
-                {
-                    id: 2,
-                    question: 'Which area of engineering interests you most?',
-                    type: 'select',
-                    options: ['Software Development', 'Web Development', 'Mobile Apps', 'Data Science', 'Cybersecurity', 'Artificial Intelligence', 'Cloud Computing', 'Networking', 'Hardware Engineering', 'Robotics']
-                },
-                {
-                    id: 3,
-                    question: 'What programming languages are you most comfortable with? (Select all that apply)',
-                    type: 'multi_select',
-                    options: ['Python', 'Java', 'JavaScript', 'C++', 'C#', 'Go', 'Rust', 'Swift', 'Kotlin', 'PHP', 'SQL']
-                },
-                {
-                    id: 4,
-                    question: 'What type of work environment do you prefer?',
-                    type: 'select',
-                    options: ['Startup (fast-paced, wearing many hats)', 'Mid-size Company (balanced growth)', 'Large Corporation (structured, resources)', 'Remote/Freelance (flexible)', 'Consulting (client-facing)']
-                },
-                {
-                    id: 5,
-                    question: 'What are your salary expectations? (per year)',
-                    type: 'number',
-                    min: 40000,
-                    max: 200000,
-                    step: 5000
-                },
-                {
-                    id: 6,
-                    question: 'Do you prefer working on frontend, backend, or fullstack?',
-                    type: 'select',
-                    options: ['Frontend', 'Backend', 'Full Stack']
-                },
-                {
-                    id: 7,
-                    question: 'What is your current coding experience level?',
-                    type: 'select',
-                    options: ['Beginner (just starting)', 'Intermediate (some projects)', 'Advanced (built applications)', 'Expert (complex systems)']
-                },
-                {
-                    id: 8,
-                    question: 'Which of these matters most to you in a job?',
-                    type: 'multi_select',
-                    options: ['High salary', 'Work-life balance', 'Learning/growth opportunities', 'Innovative projects', 'Job stability', 'Remote work']
-                },
-                {
-                    id: 9,
-                    question: 'Do you have any preferred location or willingness to relocate?',
-                    type: 'select',
-                    options: ['No preference, open to anywhere', 'Specific city/region', 'Remote only', 'Willing to relocate for right opportunity']
-                },
-                {
-                    id: 10,
-                    question: 'What kind of problems do you enjoy solving most?',
-                    type: 'select',
-                    options: ['User experience and design', 'System architecture and scalability', 'Data analysis and insights', 'Automation and efficiency', 'Security and protection', 'Hardware/physical systems']
-                }
-            ];
-            
-            // Show completion page if all answers collected
-            if (completed && step === 'complete') {
-                questionContainer.innerHTML = `
-                    <div class="alert alert-success">
-                        <i class="bi bi-check-circle me-2"></i>
-                        Thank you for completing the career guidance questionnaire!
-                    </div>
-                    <div id="recommendations">
-                        <!-- Recommendations will be loaded via AJAX -->
-                    </div>
-                `;
-                
-                // Fetch recommendations
-                fetch('/career-guidance/complete', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' }
-                }).then(res => res.json()).then(data => {
-                    if (data.recommendations) {
-                        const recDiv = document.getElementById('recommendations');
-                        recDiv.innerHTML = `
-                            <h4>Your Top Career Matches:</h4>
-                            <ul class="list-unstyled">
-                                ${data.recommendations.map(r => `<li class="mb-2"><strong>${r.title}</strong> - ${r.match} match</li>`).join('')}
-                            </ul>
-                            <p><small>${data.market_outlook} job market outlook</small></p>
-                        `;
-                    }
-                });
-                
-                return;
-            }
-            
-            // Show current question or start message
-            if (currentIndex >= questions.length) {
-                questionContainer.innerHTML = `
-                    <div class="alert alert-success">
-                        <i class="bi bi-check-circle me-2"></i>
-                        Thank you for completing the career guidance questionnaire!
-                    </div>
-                    <div id="recommendations">
-                        Recommendations will appear here.
-                    </div>
-                `;
-                // Fetch recommendations
-                fetch('/career-guidance/answer', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' }
-                }).then(res => res.json()).then(data => {
-                    if (data.complete) {
-                        const recDiv = document.getElementById('recommendations');
-                        recDiv.innerHTML = `
-                            <h4>Your Top Career Matches:</h4>
-                            <ul class="list-unstyled">
-                                ${data.recommendations ? data.recommendations.map(r => `<li class="mb-2"><strong>${r.title}</strong> - ${r.match} match</li>`).join('') : ''}
-                            </ul>
-                            <p><small>${data.market_outlook} job market outlook</small></p>
-                        `;
-                    }
-                });
-                return;
-            }
-            
-            const q = questions[currentIndex];
-            questionContainer.innerHTML = `
-                <form id="questionForm">
-                    <p class="question-text mb-4">{{ q.question }}</p>
-                    {% if q.type == 'select' %}
-                        <select class="form-select" id="answer-select">
-                            <option value="" disabled selected>Select an option...</option>
-                            {% for opt in q.options %}
-                            <option value="{{ opt }}">{{ opt }}</option>
-                            {% endfor %}
-                        </select>
-                    {% elif q.type == 'multi_select' %}
-                        <div id="multi-select-options">
-                            {% for opt in q.options %}
-                            <div class="form-check">
-                                <input class="form-check-input" type="checkbox" name="option" id="option{{ loop.index }}" value="{{ opt }}">
-                                <label class="form-check-label" for="option{{ loop.index }}">
-                                    {{ opt }}
-                                </label>
-                            </div>
-                            {% endfor %}
-                        </div>
-                    {% elif q.type == 'number' %}
-                        <input type="number" class="form-control" id="answer-number" min="{{ q.min }}" max="{{ q.max }}" step="{{ q.step }}" placeholder="Enter a number">
-                    {% endif %}
-                    <div class="mt-3">
-                        <button type="submit" class="btn btn-primary w-100">
+                    <div class="mt-4">
+                        <button type="button" class="btn btn-primary btn-lg w-100" id="submit-btn">
                             <i class="bi bi-arrow-right me-2"></i>Submit Answer
                         </button>
                     </div>
-                </form>
-            `;
-            
-            // Handle form submission
-            const questionForm = document.getElementById('questionForm');
-            questionForm.addEventListener('submit', async (e) => {
-                e.preventDefault();
-                
-                let answer;
-                if (q.type === 'select') {
-                    answer = document.getElementById('answer-select').value;
-                } else if (q.type === 'multi_select') {
-                    const selected = [];
-                    document.querySelectorAll('#multi-select-options input[type="checkbox"]:checked').forEach(cb => selected.push(cb.value));
-                    answer = selected;
-                } else if (q.type === 'number') {
-                    answer = parseInt(document.getElementById('answer-number').value);
-                }
-                
-                if (!answer) {
-                    alert('Please select an answer before submitting.');
-                    return;
-                }
-                
-                // Submit to backend
-                const response = await fetch('/career-guidance/answer', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                        answer: answer,
-                        question_id: q.id
-                    })
-                });
-                
-                const result = await response.json();
-                
-                if (result.complete) {
-                    // Show recommendations
-                    const recDiv = document.getElementById('recommendations');
-                    recDiv.innerHTML = `
-                        <h4>Your Top Career Matches:</h4>
-                        <ul class="list-unstyled">
-                            ${result.recommendations ? result.recommendations.map(r => `<li class="mb-2"><strong>${r.title}</strong> - ${r.match} match</li>`).join('') : ''}
-                        </ul>
-                        <p><small>${result.market_outlook} job market outlook</small></p>
-                    `;
-                    
-                    // Show CTA buttons
-                    const submitBtnDiv = document.querySelector('.mt-4');
-                    if (submitBtnDiv) {
-                        submitBtnDiv.innerHTML = `
-                            <a href="${{ url_for('resume_maker') }}" class="btn btn-success w-100">
-                                <i class="bi bi-file-text me-2"></i>Go to Resume Maker
-                            </a>
-                            <a href="${{ url_for('dashboard') }}" class="btn btn-outline-primary w-100 mt-2">
-                                <i class="bi bi-arrow-circle-left me-2"></i>Start Over
-                            </a>
-                        `;
-                    }
-                } else {
-                    // Show next question
-                    const nextIndex = result.next_index || currentIndex + 1;
-                    const nextQ = questions[nextIndex] || questions[questions.length - 1];
-                    
-                    questionContainer.innerHTML = `
-                        <form id="questionForm">
-                            <p class="question-text mb-4">${nextQ.question}</p>
-                            {% if nextQ.type == 'select' %}
-                                <select class="form-select" id="answer-select">
-                                    <option value="" disabled selected>Select an option...</option>
-                                    {% for opt in nextQ.options %}
-                                    <option value="{{ opt }}">{{ opt }}</option>
-                                    {% endfor %}
-                                </select>
-                            {% elif nextQ.type == 'multi_select' %}
-                                <div id="multi-select-options">
-                                    {% for opt in nextQ.options %}
-                                    <div class="form-check">
-                                        <input class="form-check-input" type="checkbox" name="option" id="option{{ loop.index }}" value="{{ opt }}">
-                                        <label class="form-check-label" for="option{{ loop.index }}">
-                                            {{ opt }}
-                                        </label>
-                                    </div>
-                                    {% endfor %}
-                                </div>
-                            {% elif nextQ.type == 'number' %}
-                                <input type="number" class="form-control" id="answer-number" min="{{ nextQ.min }}" max="{{ nextQ.max }}" step="{{ nextQ.step }}" placeholder="Enter a number">
-                            {% endif %}
-                            <div class="mt-3">
-                                <button type="submit" class="btn btn-primary w-100">
-                                    <i class="bi bi-arrow-right me-2"></i>Submit Answer
-                                </button>
-                            </div>
-                        </form>
-                    `;
-                }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const currentIndex = {{ current_index }};
+    const total = {{ total }};
+    const question = {{ question | tojson }};
+    
+    const questionText = document.getElementById('question-text');
+    const submitBtn = document.getElementById('submit-btn');
+    const progressText = document.getElementById('progress-text');
+    const progressBar = document.querySelector('.progress-bar');
+    const questionCard = document.getElementById('question-card');
+    
+    function getAnswer() {
+        if (question.type === 'select') {
+            return document.getElementById('answer-select').value;
+        } else if (question.type === 'multi_select') {
+            const selected = [];
+            document.querySelectorAll('#multi-select-options input[type="checkbox"]:checked').forEach(cb => selected.push(cb.value));
+            return selected;
+        } else if (question.type === 'number') {
+            const val = document.getElementById('answer-number').value;
+            return val ? parseInt(val) : null;
+        }
+        return null;
+    }
+    
+    function setLoading(loading) {
+        submitBtn.disabled = loading;
+        submitBtn.innerHTML = loading 
+            ? '<span class="spinner-border spinner-border-sm me-2"></span>Submitting...'
+            : '<i class="bi bi-arrow-right me-2"></i>Submit Answer';
+    }
+    
+    function showNextQuestion(nextQ) {
+        questionText.textContent = nextQ.question;
+        question = nextQ;
+        
+        const newIndex = nextQ.id - 1;
+        progressText.textContent = `Question ${nextQ.id} of ${total}`;
+        progressBar.style.width = `${(newIndex + 1) / total * 100}%`;
+        
+        const answerInput = document.getElementById('answer-input');
+        let html = '';
+        if (nextQ.type === 'select') {
+            html = '<select class="form-select form-select-lg" id="answer-select"><option value="" disabled selected>Select an option...</option>';
+            nextQ.options.forEach(opt => { html += `<option value="${opt}">${opt}</option>`; });
+            html += '</select>';
+        } else if (nextQ.type === 'multi_select') {
+            html = '<div id="multi-select-options">';
+            nextQ.options.forEach((opt, i) => {
+                html += `<div class="form-check mb-2"><input class="form-check-input" type="checkbox" name="option" id="option${i}" value="${opt}"><label class="form-check-label" for="option${i}">${opt}</label></div>`;
             });
-        });
-    </script>
-</body>
-</html>
+            html += '</div><small class="text-muted">Select all that apply</small>';
+        } else if (nextQ.type === 'number') {
+            html = `<input type="number" class="form-control form-control-lg" id="answer-number" min="${nextQ.min}" max="${nextQ.max}" step="${nextQ.step}" placeholder="Enter a number (e.g., 80000)">`;
+        }
+        answerInput.innerHTML = html;
+    }
+    
+    function showResults() {
+        questionCard.innerHTML = `
+            <div class="text-center py-5">
+                <div class="mb-3"><i class="bi bi-check-circle-fill text-success" style="font-size: 4rem;"></i></div>
+                <h3 class="fw-bold mb-2">All Questions Completed!</h3>
+                <p class="text-muted mb-4">Generating your personalized career guidance...</p>
+                <div class="spinner-border text-primary" role="status"></div>
+            </div>
+        `;
+        
+        setTimeout(() => {
+            window.location.href = '{{ url_for("career_results") }}';
+        }, 1500);
+    }
+    
+    submitBtn.addEventListener('click', async () => {
+        const answer = getAnswer();
+        
+        if (answer === null || answer === '' || (Array.isArray(answer) && answer.length === 0)) {
+            alert('Please provide an answer before submitting.');
+            return;
+        }
+        
+        setLoading(true);
+        
+        try {
+            const response = await fetch('{{ url_for("career_guidance_answer") }}', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    answer: answer,
+                    question_id: question.id
+                })
+            });
+            
+            const result = await response.json();
+            
+            if (result.complete) {
+                showResults();
+            } else {
+                showNextQuestion(result.next_question);
+            }
+        } catch (err) {
+            console.error(err);
+            alert('Error submitting answer. Please try again.');
+        } finally {
+            setLoading(false);
+        }
+    });
+    
+    document.addEventListener('keypress', (e) => {
+        if (e.key === 'Enter' && question.type === 'number' && e.target.id === 'answer-number') {
+            submitBtn.click();
+        }
+    });
+});
+</script>
+{% endblock %}

@@ -5,28 +5,32 @@ An AI-powered career guidance platform built with Flask. Features a chatbot-base
 ## Features
 
 ### 🤖 Career Guidance Chatbot
-- Interactive conversation that asks targeted questions
-- Analyzes your background, interests, and goals
-- Provides personalized career path recommendations
+- Interactive conversation that asks 10 targeted questions
+- Analyzes your education, skills, preferences, and goals
+- Provides personalized engineering career path recommendations
 - Suggests learning resources and next steps
 
 ### 📄 Resume Maker (Engineering Format)
-- Step-by-step form for standard engineering resume sections
-- Personal Info, Education, Experience, Projects, Skills, Certifications
-- Live preview and PDF export
+- Step-by-step form for standard engineering resume sections:
+  1. Personal Info
+  2. Education (multiple entries)
+  3. Experience (multiple entries with bullet points)
+  4. Technical Skills
+  5. Portfolio Projects
+- Live preview and text download
 - Professional formatting optimized for tech roles
 
 ### 🎯 Job Matching
-- Displays relevant job listings based on your resume
+- Displays relevant job listings based on your resume skills
 - Matches skills, experience level, and preferred roles
-- Direct links to apply
+- Shows match percentage, top companies, and salary ranges
 
 ## Tech Stack
 
 - **Backend**: Flask (Python)
 - **Frontend**: Bootstrap 5, Vanilla JS
-- **PDF Generation**: ReportLab
-- **Data Processing**: JSON-based (no database required)
+- **Session**: Flask signed cookies (no database required)
+- **Data**: In-memory job/skill data
 
 ## Quick Start
 
@@ -53,21 +57,37 @@ carrerai/
 ├── templates/
 │   ├── base.html         # Base template
 │   ├── index.html        # Dashboard with two options
-│   ├── career_guidance.html  # Chatbot interface
-│   └── resume_maker.html     # Resume builder
+│   ├── career_guidance.html  # Chatbot question interface
+│   ├── career_results.html   # Career guidance results
+│   ├── resume_maker.html     # 5-step resume builder
+│   └── resume_result.html    # Generated resume + jobs
 ├── static/
-│   ├── style.css         # Custom styles
-│   └── app.js            # Frontend JavaScript
-└── utils/
-    └── resume_generator.py   # PDF resume generation
+│   └── style.css         # Custom styles
+└── README.md
 ```
 
 ## Usage
 
 1. **Dashboard** - Choose between Career Guidance or Resume Maker
-2. **Career Guidance** - Chat with the AI, answer questions, get personalized advice
-3. **Resume Maker** - Fill in each section, preview, download as PDF
-4. **Job Matching** - After creating resume, see matched job listings
+2. **Career Guidance** - Chat with the AI, answer 10 questions, get personalized advice
+3. **Resume Maker** - Fill in each section, preview, download as text file
+4. **Job Matching** - After creating resume, see matched job listings with percentages
+
+## API Endpoints
+
+- `GET /` - Dashboard
+- `GET /career-guidance` - Start career guidance chatbot
+- `POST /career-guidance/answer` - Submit answer, get next question
+- `GET /career-guidance/results` - View career guidance results
+- `POST /career-guidance/restart` - Restart questionnaire
+- `GET /resume-maker` - Start resume builder
+- `GET /resume-maker/step/<int>` - Specific step
+- `POST /resume-maker/personal` - Save personal info
+- `POST /resume-maker/education` - Save education entry
+- `POST /resume-maker/experience` - Save experience entry
+- `POST /resume-maker/skills` - Save skills
+- `POST /resume-maker/projects` - Save project
+- `POST /resume-maker/generate` - Generate resume + job matches
 
 ## License
 

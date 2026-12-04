@@ -1,0 +1,133 @@
+{% extends 'base.html' %}
+
+{% block title %}Resume Result - CareerPilot AI{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            <!-- Header -->
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h1 class="display-5 fw-bold mb-1">Your Engineering Resume</h1>
+                    <p class="text-muted mb-0">Professional format ready to download and share</p>
+                </div>
+                <div class="btn-group">
+                    <button class="btn btn-success" onclick="downloadResume()">
+                        <i class="bi bi-download me-2"></i>Download (.txt)
+                    </button>
+                    <button class="btn btn-outline-primary" onclick="copyResume()">
+                        <i class="bi bi-clipboard me-2"></i>Copy
+                    </button>
+                </div>
+            </div>
+
+            <!-- Resume Display -->
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-body p-4">
+                    <div class="bg-light p-4 rounded" style="font-family: 'Courier New', monospace; white-space: pre-wrap; font-size: 0.9rem; line-height: 1.6; max-height: 70vh; overflow-y: auto;" id="resume-content">{{ resume }}</div>
+                </div>
+            </div>
+
+            <!-- Job Matches -->
+            {% if jobs %}
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0"><i class="bi bi-briefcase me-2"></i>Job Matches for Your Profile</h4>
+                </div>
+                <div class="card-body">
+                    <p class="text-muted mb-3">Based on your skills and experience, here are relevant engineering roles:</p>
+                    <div class="row g-3" id="jobs-list">
+                        {% for job in jobs %}
+                        <div class="col-md-6 col-lg-4">
+                            <div class="job-card card h-100 border-0 shadow-sm">
+                                <div class="card-body p-3">
+                                    <div class="d-flex justify-content-between align-items-start mb-2">
+                                        <h6 class="fw-bold mb-0">{{ job.title }}</h6>
+                                        <span class="badge bg-success">{{ job.match_percentage }}% Match</span>
+                                    </div>
+                                    <p class="text-muted small mb-2">{{ job.description }}</p>
+                                    <div class="mb-2">
+                                        <small class="text-muted"><i class="bi bi-building me-1"></i>Top Companies: {{ job.companies | join(', ') }}</small>
+                                    </div>
+                                    <div class="mb-2">
+                                        <small class="text-muted"><i class="bi bi-currency-dollar me-1"></i>Avg Salary: {{ job.salary }}</small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Action Buttons -->
+            <div class="d-flex gap-3 justify-content-center flex-wrap">
+                <a href="{{ url_for('dashboard') }}" class="btn btn-outline-secondary btn-lg px-4">
+                    <i class="bi bi-house me-2"></i>Dashboard
+                </a>
+                <button class="btn btn-primary btn-lg px-4" onclick="restartResume()">
+                    <i class="bi bi-arrow-clockwise me-2"></i>Create Another Resume
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function downloadResume() {
+    const content = document.getElementById('resume-content').innerText;
+    const blob = new Blob([content], { type: 'text/plain' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'engineering_resume.txt';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+}
+
+function copyResume() {
+    const content = document.getElementById('resume-content').innerText;
+    navigator.clipboard.writeText(content).then(() => {
+        const btn = event.target.closest('button');
+        const original = btn.innerHTML;
+        btn.innerHTML = '<i class="bi bi-check me-2"></i>Copied!';
+        btn.classList.remove('btn-outline-primary');
+        btn.classList.add('btn-success');
+        setTimeout(() => {
+            btn.innerHTML = original;
+            btn.classList.remove('btn-success');
+            btn.classList.add('btn-outline-primary');
+        }, 2000);
+    });
+}
+
+function restartResume() {
+    if (confirm('Create a new resume? This will clear your current data.')) {
+        fetch('{{ url_for("resume_restart") }}', { method: 'POST' })
+            .then(res => res.json())
+            .then(data => {
+                if (data.redirect) window.location.href = data.redirect;
+            });
+    }
+}
+</script>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+.job-card {
+    transition: transform 0.2s, box-shadow 0.2s;
+    border-left: 4px solid var(--bs-primary);
+}
+.job-card:hover {
+    transform: translateX(4px);
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+}
+</style>
+{% endblock %}

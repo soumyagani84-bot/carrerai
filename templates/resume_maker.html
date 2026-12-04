@@ -1,690 +1,546 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>CareerPilot AI - Resume Maker</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
-    <link href="/static/style.css" rel="stylesheet">
-</head>
-<body>
-    <nav class="navbar navbar-expand-lg navbar-dark bg-primary fixed-top shadow-sm">
-        <div class="container">
-            <a class="navbar-brand fw-bold" href="{{ url_for('dashboard') }}">
-                <i class="bi bi-robot me-2"></i>CareerPilot AI
-            </a>
-            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
-                <span class="navbar-toggler-icon"></span>
-            </button>
-            <div class="collapse navbar-collapse" id="navbarNav">
-                <ul class="navbar-nav ms-auto">
-                    <li class="nav-item">
-                        <a class="nav-link" href="{{ url_for('dashboard') }}">Dashboard</a>
-                    </li>
-                </ul>
-            </div>
-        </div>
-    </nav>
+{% extends 'base.html' %}
 
-    <main class="pt-5">
-        {% with messages = get_flashed_messages(with_categories=true) %}
-            {% if messages %}
-                <div class="container mt-3">
-                    {% for category, message in messages %}
-                        <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
-                            {{ message }}
-                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-                        </div>
-                    {% endfor %}
+{% block title %}Resume Maker - CareerPilot AI{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-9">
+            <!-- Header -->
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h1 class="display-5 fw-bold mb-1"><i class="bi bi-file-text me-2 text-success"></i>Resume Maker</h1>
+                    <p class="text-muted mb-0">Build a professional engineering resume in 5 steps</p>
                 </div>
-            {% endif %}
-        {% endwith %}
+                <a href="{{ url_for('dashboard') }}" class="btn btn-outline-secondary">
+                    <i class="bi bi-house me-2"></i>Dashboard
+                </a>
+            </div>
 
-        <div class="container py-4">
-            <!-- Stepper Progress -->
+            <!-- Stepper -->
             <div class="card border-0 shadow-sm mb-4">
-                <div class="card-body p-4">
-                    <h3 class="fw-bold mb-3"><i class="bi bi-file-text me-2"></i>Resume Maker - Engineering Format</h3>
-                    <p class="text-muted">Build a professional engineering resume in 5 simple steps. Fill in each section and get a polished resume instantly.</p>
-                    
-                    <nav aria-label="Stepper example">
-                        <ol class="float-left stepper">
-                            <li class="step-active">Personal Info</li>
-                            <li class="step-inactive">Education</li>
-                            <li class="step-inactive">Experience</li>
-                            <li class="step-inactive">Skills</li>
-                            <li class="step-inactive">Projects</li>
-                        </ol>
-                        <ol class="float-right stepper-counter">
-                            <li><span>1</span> of 5</li>
-                            <li><span>2</span> of 5</li>
-                            <li><span>3</span> of 5</li>
-                            <li><span>4</span> of 5</li>
-                            <li><span>5</span> of 5</li>
-                        </ol>
-                    </nav>
+                <div class="card-body py-3 px-4">
+                    <div class="d-flex justify-content-between align-items-center" style="position: relative;">
+                        {% set steps = ['Personal Info', 'Education', 'Experience', 'Skills', 'Projects'] %}
+                        {% for i in range(5) %}
+                        <div class="step-item text-center flex-fill" style="position: relative;">
+                            <div class="step-circle {% if i < step %}completed{% elif i+1 == step %}active{% else %}pending{% endif %}" id="step-circle-{{i+1}}">
+                                <span>{{ i+1 }}</span>
+                            </div>
+                            <div class="step-label mt-2 small fw-medium">{{ steps[i] }}</div>
+                        </div>
+                        {% if i < 4 %}
+                        <div class="step-line {% if i+1 < step %}completed{% endif %}"></div>
+                        {% endif %}
+                        {% endfor %}
+                    </div>
                 </div>
             </div>
 
-            <!-- Form Steps -->
-            {% if step == 1 %}
+            <!-- Step Content -->
+            <div class="card border-0 shadow-sm" id="step-content">
+                {% if step == 1 %}
                 <!-- Step 1: Personal Info -->
-                <div class="card border-0 shadow-sm mb-4">
-                    <div class="card-body p-4">
-                        <h4 class="fw-bold mb-3"><i class="bi bi-person me-2"></i>Personal Information</h4>
-                        
-                        <form id="personalForm">
-                            <div class="row g-3">
-                                <div class="col-md-6">
-                                    <label class="form-label">Full Name</label>
-                                    <input type="text" class="form-control" id="name" placeholder="Your Full Name" required>
-                                </div>
-                                <div class="col-md-6">
-                                    <label class="form-label">Email</label>
-                                    <input type="email" class="form-control" id="email" placeholder="email@example.com" required>
-                                </div>
-                                <div class="col-md-6">
-                                    <label class="form-label">Phone</label>
-                                    <input type="tel" class="form-control" id="phone" placeholder="123-456-7890" required>
-                                </div>
-                                <div class="col-md-6">
-                                    <label class="form-label">Location (City, State)</label>
-                                    <input type="text" class="form-control" id="location" placeholder="City, State" required>
-                                </div>
+                <div class="card-body p-4">
+                    <h4 class="fw-bold mb-3"><i class="bi bi-person me-2"></i>Personal Information</h4>
+                    <form id="step1-form">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label">Full Name *</label>
+                                <input type="text" class="form-control" id="name" placeholder="John Doe" value="{{ resume_data.personal.name or '' }}" required>
                             </div>
-                            
-                            <div class="mt-4">
-                                <button type="submit" class="btn btn-primary w-100">
-                                    <i class="bi bi-arrow-right me-2"></i>Next: Education
-                                </button>
-                            </form>
-                        </form>
-                    </div>
-                </div>
-
-            {% elif step == 2 %}
-                <!-- Step 2: Education -->
-                <div class="card border-0 shadow-sm mb-4">
-                    <div class="card-body p-4">
-                        <h4 class="fw-bold mb-3"><i class="bi bi-graduation-cap me-2"></i>Education</h4>
-                        <p class="text-muted mb-3">Add your educational background. You can add multiple entries.</p>
-                        
-                        <form id="educationForm">
-                            <div class="row g-3 mb-3">
-                                <div class="col-12">
-                                    <div class="form-floating">
-                                        <input type="text" class="form-control" id="degree" placeholder="Degree Name" required>
-                                        <label for="degree">Degree (e.g., BS in Computer Science)</label>
-                                    </div>
-                                </div>
-                                <div class="col-6">
-                                    <div class="form-floating">
-                                        <input type="text" class="form-control" id="school" placeholder="University Name" required>
-                                        <label for="school">School/University</label>
-                                    </div>
-                                </div>
-                                <div class="col-6">
-                                    <div class="form-floating">
-                                        <input type="text" class="form-control" id="graduation" placeholder="Graduation Year" required>
-                                        <label for="graduation">Graduation Year</label>
-                                    </div>
-                                </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Email *</label>
+                                <input type="email" class="form-control" id="email" placeholder="john@example.com" value="{{ resume_data.personal.email or '' }}" required>
                             </div>
-                            
-                            <button type="button" class="btn btn-outline-primary w-100 mb-2" id="add-education-btn">
-                                <i class="bi bi-plus me-2"></i>Add Another Education Entry
-                            </button>
-                            
-                            <div id="education-entries">
-                                <!-- Education entries will be added here -->
+                            <div class="col-md-6">
+                                <label class="form-label">Phone *</label>
+                                <input type="tel" class="form-control" id="phone" placeholder="123-456-7890" value="{{ resume_data.personal.phone or '' }}" required>
                             </div>
-                            
-                            <button type="submit" class="btn btn-primary w-100" style="margin-top: 10px;">
-                                <i class="bi bi-arrow-right me-2"></i>Next: Experience
-                            </button>
-                        </form>
-                    </div>
-                </div>
-
-            {% elif step == 3 %}
-                <!-- Step 3: Experience -->
-                <div class="card border-0 shadow-sm mb-4">
-                    <div class="card-body p-4">
-                        <h4 class="fw-bold mb-3"><i class="bi bi-briefcase me-2"></i>Professional Experience</h4>
-                        <p class="text-muted mb-3">Add your work experience. Include internships, co-ops, or relevant positions.</p>
-                        
-                        <form id="experienceForm">
-                            <div class="row g-3 mb-3">
-                                <div class="col-12">
-                                    <div class="form-floating">
-                                        <input type="text" class="form-control" id="job-title" placeholder="Job Title" required>
-                                        <label for="job-title">Position Title</label>
-                                    </div>
-                                </div>
-                                <div class="col-6">
-                                    <div class="form-floating">
-                                        <input type="text" class="form-control" id="company" placeholder="Company Name" required>
-                                        <label for="company">Company</label>
-                                    </div>
-                                </div>
-                                <div class="col-6">
-                                    <div class="form-floating">
-                                        <input type="text" class="form-control" id="duration" placeholder="Duration (e.g., 2023-2024)" required>
-                                        <label for="duration">Duration</label>
-                                    </div>
-                                </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Location (City, State) *</label>
+                                <input type="text" class="form-control" id="location" placeholder="San Francisco, CA" value="{{ resume_data.personal.location or '' }}" required>
                             </div>
-                            
-                            <div class="mb-3">
-                                <label class="form-label">Key Achievements/Responsibilities</label>
-                                <textarea class="form-control" id="achievements" rows="3" placeholder="• Developed software applications... • Led team projects... • etc." required></textarea>
-                            </div>
-                            
-                            <button type="button" class="btn btn-outline-primary w-100 mb-2" id="add-experience-btn">
-                                <i class="bi bi-plus me-2"></i>Add Another Experience Entry
-                            </button>
-                            
-                            <div id="experience-entries">
-                                <!-- Experience entries will be added here -->
-                            </div>
-                            
-                            <button type="submit" class="btn btn-primary w-100" style="margin-top: 10px;">
-                                <i class="bi bi-arrow-right me-2"></i>Next: Skills
-                            </button>
-                        </form>
-                    </div>
-                </div>
-
-            {% elif step == 4 %}
-                <!-- Step 4: Skills -->
-                <div class="card border-0 shadow-sm mb-4">
-                    <div class="card-body p-4">
-                        <h4 class="fw-bold mb-3"><i class="bi bi-tools me-2"></i>Technical Skills</h4>
-                        <p class="text-muted mb-3">List your technical skills. Separate with commas.</p>
-                        
-                        <form id="skillsForm">
-                            <div class="mb-3">
-                                <textarea class="form-control" id="skills-input" rows="3" placeholder="Python, Java, JavaScript, React, SQL, Git, Docker, AWS, ..." required></textarea>
-                                <small class="text-muted">Example: Python, Java, JavaScript, React, SQL, Git, Docker, AWS, C++, Machine Learning</small>
-                            </div>
-                            
-                            <div class="mb-3">
-                                <small class="text-muted">Additional certifications or courses (optional):</small>
-                                <input type="text" class="form-control" id="certifications" placeholder "e.g., Google Cloud Certified, AWS Solutions Architect">
-                            </div>
-                            
-                            <button type="submit" class="btn btn-primary w-100">
-                                <i class="bi bi-arrow-right me-2"></i>Next: Projects
-                            </button>
-                        </form>
-                    </div>
-                </div>
-
-            {% elif step == 5 %}
-                <!-- Step 5: Projects -->
-                <div class="card border-0 shadow-sm mb-4">
-                    <div class="card-body p-4">
-                        <h4 class="fw-bold mb-3"><i class="bi bi-folder me-2"></i>Portfolio Projects</h4>
-                        <p class="text-muted mb-3">Add 1-3 key projects that demonstrate your skills.</p>
-                        
-                        <form id="projectsForm">
-                            <div class="row g-3 mb-3">
-                                <div class="col-12">
-                                    <div class="form-floating">
-                                        <input type="text" class="form-control" id="project-name" placeholder="Project Name" required>
-                                        <label for="project-name">Project Name</label>
-                                    </div>
-                                </div>
-                                <div class="col-6">
-                                    <div class="form-floating">
-                                        <input type="text" class="form-control" id="project-tech" placeholder="Technologies Used" required>
-                                        <label for="project-tech">Technologies (e.g., Python, React, MongoDB)</label>
-                                    </div>
-                                </div>
-                                <div class="col-6">
-                                    <div class="form-floating">
-                                        <input type="text" class="form-control" id="project-desc" placeholder=" brief description" required>
-                                        <label for="project-desc">Description</label>
-                                    </div>
-                                </div>
-                            </div>
-                            
-                            <button type="button" class="btn btn-outline-primary w-100 mb-2" id="add-project-btn">
-                                <i class="bi bi-plus me-2"></i>Add Another Project
-                            </button>
-                            
-                            <div id="project-entries">
-                                <!-- Project entries will be added here -->
-                            </div>
-                            
-                            <button type="submit" class="btn btn-primary w-100" style="margin-top: 10px;">
-                                <i class="bi bi-arrow-right me-2"></i>Generate Resume
-                            </button>
-                        </form>
-                    </div>
-                </div>
-
-            {% elif step == 6 %}
-                <!-- Generated Resume -->
-                <div class="card border-0 shadow-sm mb-4">
-                    <div class="card-body p-4">
-                        <h3 class="fw-bold mb-3"><i class="bi bi-file-text me-2"></i>Your Engineering Resume</h3>
-                        
-                        {% if generated_resume %}
-                            <div class="bg-light p-4 rounded" style="height: 400px; overflow-y: auto;" id="resume-display">
-                                <!-- Resume will be loaded here -->
-                            </div>
-                        {% else %}
-                            <div class="alert alert-info">
-                                <i class="bi bi-hourglass-half me-2"></i>
-                                Generating your resume...
-                            </div>
-                        {% endif %}
-                        
-                        <div class="mt-3">
-                            <a href="#" class="btn btn-success me-2" onclick="downloadResume()">
-                                <i class="bi bi-download me-2"></i>Download Resume
-                            </a>
-                            <a href="{{ url_for('dashboard') }}" class="btn btn-primary">
-                                <i class="bi bi-arrow-circle-left me-2"></i>Start Over
-                            </a>
                         </div>
+                        <div class="mt-4">
+                            <button type="submit" class="btn btn-primary btn-lg w-100" id="step1-btn">
+                                <i class="bi bi-arrow-right me-2"></i>Next: Education
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                {% elif step == 2 %}
+                <!-- Step 2: Education -->
+                <div class="card-body p-4">
+                    <h4 class="fw-bold mb-3"><i class="bi bi-graduation-cap me-2"></i>Education</h4>
+                    <p class="text-muted mb-3">Add your educational background. You can add multiple entries.</p>
+                    <form id="step2-form">
+                        <div class="row g-3 mb-3" id="education-input">
+                            <div class="col-12">
+                                <label class="form-label">Degree *</label>
+                                <input type="text" class="form-control" id="degree" placeholder="e.g., BS in Computer Science" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">School/University *</label>
+                                <input type="text" class="form-control" id="school" placeholder="e.g., Stanford University" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Graduation Year *</label>
+                                <input type="text" class="form-control" id="graduation" placeholder="e.g., 2024" required>
+                            </div>
+                        </div>
+                        <button type="button" class="btn btn-outline-primary w-100 mb-2" id="add-education-btn">
+                            <i class="bi bi-plus me-2"></i>Add This Education Entry
+                        </button>
+                        <div id="education-entries" class="mb-3">
+                            {% for edu in resume_data.education %}
+                            <div class="alert alert-light border mb-2 d-flex justify-content-between align-items-center">
+                                <div><strong>{{ edu.degree }}</strong> — {{ edu.school }} {% if edu.graduation %}({{ edu.graduation }}){% endif %}</div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-lg w-100" id="step2-btn">
+                            <i class="bi bi-arrow-right me-2"></i>Next: Experience
+                        </button>
+                    </form>
+                </div>
+
+                {% elif step == 3 %}
+                <!-- Step 3: Experience -->
+                <div class="card-body p-4">
+                    <h4 class="fw-bold mb-3"><i class="bi bi-briefcase me-2"></i>Professional Experience</h4>
+                    <p class="text-muted mb-3">Add your work experience, internships, or relevant positions.</p>
+                    <form id="step3-form">
+                        <div class="row g-3 mb-3" id="experience-input">
+                            <div class="col-12">
+                                <label class="form-label">Job Title *</label>
+                                <input type="text" class="form-control" id="job-title" placeholder="e.g., Software Engineer Intern" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Company *</label>
+                                <input type="text" class="form-control" id="company" placeholder="e.g., Google" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Duration *</label>
+                                <input type="text" class="form-control" id="duration" placeholder="e.g., 2023-2024" required>
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label">Key Achievements/Responsibilities *</label>
+                                <textarea class="form-control" id="achievements" rows="3" placeholder="• Developed feature X using React and Node.js&#10;• Improved performance by 40%&#10;• Collaborated with team of 5 engineers" required></textarea>
+                            </div>
+                        </div>
+                        <button type="button" class="btn btn-outline-primary w-100 mb-2" id="add-experience-btn">
+                            <i class="bi bi-plus me-2"></i>Add This Experience Entry
+                        </button>
+                        <div id="experience-entries" class="mb-3">
+                            {% for exp in resume_data.experience %}
+                            <div class="alert alert-light border mb-2">
+                                <strong>{{ exp.title }}</strong> at {{ exp.company }} ({{ exp.duration }})
+                                <br><small>{{ exp.bullets[0] if exp.bullets else exp.achievements }}</small>
+                            </div>
+                            {% endfor %}
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-lg w-100" id="step3-btn">
+                            <i class="bi bi-arrow-right me-2"></i>Next: Skills
+                        </button>
+                    </form>
+                </div>
+
+                {% elif step == 4 %}
+                <!-- Step 4: Skills -->
+                <div class="card-body p-4">
+                    <h4 class="fw-bold mb-3"><i class="bi bi-tools me-2"></i>Technical Skills</h4>
+                    <p class="text-muted mb-3">List your technical skills, separated by commas.</p>
+                    <form id="step4-form">
+                        <div class="mb-3">
+                            <label class="form-label">Skills *</label>
+                            <textarea class="form-control" id="skills-input" rows="3" placeholder="Python, Java, JavaScript, React, SQL, Git, Docker, AWS, C++, Machine Learning" required>{{ resume_data.skills | join(', ') }}</textarea>
+                            <small class="text-muted">Example: Python, Java, JavaScript, React, SQL, Git, Docker, AWS, C++, Machine Learning</small>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Certifications (optional)</label>
+                            <input type="text" class="form-control" id="certifications" placeholder="e.g., Google Cloud Certified, AWS Solutions Architect">
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-lg w-100" id="step4-btn">
+                            <i class="bi bi-arrow-right me-2"></i>Next: Projects
+                        </button>
+                    </form>
+                </div>
+
+                {% elif step == 5 %}
+                <!-- Step 5: Projects -->
+                <div class="card-body p-4">
+                    <h4 class="fw-bold mb-3"><i class="bi bi-folder me-2"></i>Portfolio Projects</h4>
+                    <p class="text-muted mb-3">Add 1-3 key projects that demonstrate your skills.</p>
+                    <form id="step5-form">
+                        <div class="row g-3 mb-3" id="project-input">
+                            <div class="col-12">
+                                <label class="form-label">Project Name *</label>
+                                <input type="text" class="form-control" id="project-name" placeholder="e.g., E-commerce Platform" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Technologies Used *</label>
+                                <input type="text" class="form-control" id="project-tech" placeholder="e.g., Python, React, PostgreSQL" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Description *</label>
+                                <input type="text" class="form-control" id="project-desc" placeholder="e.g., Full-stack e-commerce platform with payment integration" required>
+                            </div>
+                        </div>
+                        <button type="button" class="btn btn-outline-primary w-100 mb-2" id="add-project-btn">
+                            <i class="bi bi-plus me-2"></i>Add This Project
+                        </button>
+                        <div id="project-entries" class="mb-3">
+                            {% for proj in resume_data.projects %}
+                            <div class="alert alert-light border mb-2">
+                                <strong>{{ proj.name }}</strong> — {{ proj.tech }}
+                                <br><small>{{ proj.description }}</small>
+                            </div>
+                            {% endfor %}
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-lg w-100" id="step5-btn">
+                            <i class="bi bi-magic me-2"></i>Generate Resume
+                        </button>
+                    </form>
+                </div>
+
+                {% elif step == 6 %}
+                <!-- Step 6: Result -->
+                <div class="card-body p-4">
+                    <h3 class="fw-bold mb-3"><i class="bi bi-file-text me-2"></i>Your Engineering Resume</h3>
+                    {% if generated_resume %}
+                    <div class="bg-light p-4 rounded" style="font-family: monospace; white-space: pre-wrap; font-size: 0.85rem; line-height: 1.6; max-height: 60vh; overflow-y: auto;" id="resume-display">{{ generated_resume }}</div>
+                    {% else %}
+                    <div class="text-center py-5">
+                        <div class="spinner-border text-primary mb-3" role="status"></div>
+                        <h5>Generating your resume...</h5>
+                    </div>
+                    {% endif %}
+                    <div class="mt-3 d-flex gap-2 flex-wrap">
+                        <button class="btn btn-success" onclick="downloadResume()">
+                            <i class="bi bi-download me-2"></i>Download
+                        </button>
+                        <button class="btn btn-outline-primary" onclick="copyResume()">
+                            <i class="bi bi-clipboard me-2"></i>Copy
+                        </button>
+                        <a href="{{ url_for('dashboard') }}" class="btn btn-secondary">
+                            <i class="bi bi-house me-2"></i>Dashboard
+                        </a>
                     </div>
                 </div>
 
-                <!-- Matched Jobs -->
+                <!-- Job Matches -->
                 {% if matched_jobs %}
                 <div class="card border-0 shadow-sm mt-4">
                     <div class="card-header bg-primary text-white">
                         <h4 class="mb-0"><i class="bi bi-briefcase me-2"></i>Job Matches for Your Profile</h4>
                     </div>
-                    <div class="card-body p-4">
-                        <p class="text-muted mb-3">Based on your skills and experience, here are relevant engineering roles:</p>
-                        <div id="jobs-list">
-                            <!-- Jobs will be loaded here -->
+                    <div class="card-body">
+                        <p class="text-muted mb-3">Based on your skills, here are relevant engineering roles:</p>
+                        <div class="row g-3" id="jobs-list">
+                            {% for job in matched_jobs %}
+                            <div class="col-md-6 col-lg-4">
+                                <div class="job-card card h-100 border-0 shadow-sm">
+                                    <div class="card-body p-3">
+                                        <div class="d-flex justify-content-between align-items-start mb-2">
+                                            <h6 class="fw-bold mb-0">{{ job.title }}</h6>
+                                            <span class="badge bg-success">{{ job.match_percentage }}% Match</span>
+                                        </div>
+                                        <p class="text-muted small mb-2">{{ job.description }}</p>
+                                        <small class="text-muted"><i class="bi bi-building me-1"></i>{{ job.companies | join(', ') }}</small>
+                                        <br><small class="text-muted"><i class="bi bi-currency-dollar me-1"></i>{{ job.salary }}</small>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endfor %}
                         </div>
                     </div>
                 </div>
                 {% endif %}
-            {% endif %}
+                {% endif %}
+            </div>
         </div>
-    </main>
+    </div>
+</div>
+{% endblock %}
 
-    <footer class="bg-light py-4 mt-5">
-        <div class="container text-center text-muted">
-            <small>CareerPilot AI - Engineering Resume Builder</small>
-        </div>
-    </footer>
-
-    <script>
-        // Initialize the resume maker
-        document.addEventListener('DOMContentLoaded', () => {
-            const step = {{ step }} || 1;
-            const resumeData = {{ resume_data | tojson | safe }};
-            const generatedResume = {{ generated_resume | tojson | safe | default('null') }};
-            const matchedJobs = {{ matched_jobs | tojson | safe | default('null') }};
-            
-            // Personal info elements
-            const nameInput = document.getElementById('name');
-            const emailInput = document.getElementById('email');
-            const phoneInput = document.getElementById('phone');
-            const locationInput = document.getElementById('location');
-            
-            // Education elements
-            const degreeInput = document.getElementById('degree');
-            const schoolInput = document.getElementById('school');
-            const graduationInput = document.getElementById('graduation');
-            const addEducationBtn = document.getElementById('add-education-btn');
-            const educationEntries = document.getElementById('education-entries');
-            
-            // Experience elements
-            const jobTitleInput = document.getElementById('job-title');
-            const companyInput = document.getElementById('company');
-            const durationInput = document.getElementById('duration');
-            const achievementsTextarea = document.getElementById('achievements');
-            const addExperienceBtn = document.getElementById('add-experience-btn');
-            const experienceEntries = document.getElementById('experience-entries');
-            
-            // Skills elements
-            const skillsInput = document.getElementById('skills-input');
-            const certificationsInput = document.getElementById('certifications');
-            const addSkillsBtn = document.getElementById('submit-skills'); // will be injected
-            
-            // Projects elements
-            const projectNameInput = document.getElementById('project-name');
-            const projectTechInput = document.getElementById('project-tech');
-            const projectDescInput = document.getElementById('project-desc');
-            const addProjectBtn = document.getElementById('add-project-btn');
-            const projectEntries = document.getElementById('project-entries');
-            const generateResumeBtn = document.querySelector('#step-6 .btn-primary');
-            
-            // Resume display
-            const resumeDisplay = document.getElementById('resume-display');
-            
-            // Jobs list
-            const jobsList = document.getElementById('jobs-list');
-            
-            // Step navigation
-            const stepElements = document.querySelectorAll('.stepper li');
-            
-            // Initialize with existing data if available
-            function initFormData() {
-                // Step 1: Personal
-                if (resumeData.personal) {
-                    nameInput.value = resumeData.personal.name || '';
-                    emailInput.value = resumeData.personal.email || '';
-                    phoneInput.value = resumeData.personal.phone || '';
-                    locationInput.value = resumeData.personal.location || '';
-                }
-                
-                // Step 2: Education
-                if (resumeData.education && resumeData.education.length > 0) {
-                    resumeData.education.forEach((edu, idx) => {
-                        const div = document.createElement('div');
-                        div.className = 'education-entry mb-3';
-                        div.innerHTML = `
-                            <div class="row g-3">
-                                <div class="col-12">
-                                    <div class="form-floating">
-                                        <input type="text" class="form-control" value="${edu.degree || ''}" disabled>
-                                        <label for="degree">Degree</label>
-                                    </div>
-                                </div>
-                                <div class="col-6">
-                                    <div class="form-floating">
-                                        <input type="text" class="form-control" value="${edu.school || ''}" disabled>
-                                        <label for="school">School</label>
-                                    </div>
-                                </div>
-                                <div class="col-6">
-                                    <div class="form-floating">
-                                        <input type="text" class="form-control" value="${edu.graduation || ''}" disabled>
-                                        <label for="graduation">Graduation</label>
-                                    </div>
-                                </div>
-                            </div>
-                        `;
-                        educationEntries.appendChild(div);
-                    });
-                }
-                
-                // Step 3: Experience
-                if (resumeData.experience && resumeData.experience.length > 0) {
-                    resumeData.experience.forEach((exp, idx) => {
-                        const div = document.createElement('div');
-                        div.className = 'experience-entry mb-3';
-                        div.innerHTML = `
-                            <div class="row g-3">
-                                <div class="col-12">
-                                    <div class="form-floating">
-                                        <input type="text" class="form-control" value="${exp.job_title || ''}" disabled>
-                                        <label for="job-title">Job Title</label>
-                                    </div>
-                                </div>
-                                <div class="col-6">
-                                    <div class="form-floating">
-                                        <input type="text" class="form-control" value="${exp.company || ''}" disabled>
-                                        <label for="company">Company</label>
-                                    </div>
-                                </div>
-                                <div class="col-6">
-                                    <div class="form-floating">
-                                        <input type="text" class="form-control" value="${exp.duration || ''}" disabled>
-                                        <label for="duration">Duration</label>
-                                    </div>
-                                </div>
-                            </div>
-                            <textarea class="form-control" rows="2" disabled>${exp.achievements || ''}</textarea>
-                        `;
-                        experienceEntries.appendChild(div);
-                    });
-                }
-                
-                // Step 4: Skills
-                if (resumeData.skills && resumeData.skills.length > 0) {
-                    skillsInput.value = resumeData.skills.join(', ');
-                }
-                
-                // Step 5: Projects
-                if (resumeData.projects && resumeData.projects.length > 0) {
-                    resumeData.projects.forEach((proj, idx) => {
-                        const div = document.createElement('div');
-                        div.className = 'project-entry mb-3';
-                        div.innerHTML = `
-                            <div class="row g-3">
-                                <div class="col-12">
-                                    <div class="form-floating">
-                                        <input type="text" class="form-control" value="${proj.name || ''}" disabled>
-                                        <label for="project-name">Project Name</label>
-                                    </div>
-                                </div>
-                                <div class="col-6">
-                                    <div class="form-floating">
-                                        <input type="text" class="form-control" value="${proj.tech || ''}" disabled>
-                                        <label for="project-tech">Technologies</label>
-                                    </div>
-                                </div>
-                                <div class="col-6">
-                                    <div class="form-floating">
-                                        <input type="text" class="form-control" value="${proj.desc || ''}" disabled>
-                                        <label for="project-desc">Description</label>
-                                    </div>
-                                </div>
-                            </div>
-                        `;
-                        projectEntries.appendChild(div);
-                    });
-                }
-            }
-            
-            initFormData();
-            
-            // Step 1: Personal Form Submission
-            document.getElementById('personalForm').addEventListener('submit', async (e) => {
-                e.preventDefault();
-                
-                const formData = {
-                    name: nameInput.value,
-                    email: emailInput.value,
-                    phone: phoneInput.value,
-                    location: locationInput.value
-                };
-                
-                // In a real app, this would be an API call
-                // For now, just navigate to next step
-                navigateToStep(2);
-            });
-            
-            // Step 2: Education - Add entry
-            addEducationBtn.addEventListener('click', () => {
-                const div = document.createElement('div');
-                div.className = 'education-entry mb-3';
-                div.innerHTML = `
-                    <div class="row g-3">
-                        <div class="col-12">
-                            <div class="form-floating">
-                                <input type="text" class="form-control" placeholder="Degree Name">
-                                <label for="degree">Degree</label>
-                            </div>
-                        </div>
-                        <div class="col-6">
-                            <div class="form-floating">
-                                <input type="text" class="form-control" placeholder="University Name">
-                                <label for="school">School</label>
-                            </div>
-                        </div>
-                        <div class="col-6">
-                            <div class="form-floating">
-                                <input type="text" class="form-control" placeholder="Graduation Year">
-                                <label for="graduation">Graduation</label>
-                            </div>
-                        </div>
-                    </div>
-                `;
-                educationEntries.appendChild(div);
-            });
-            
-            // Step 3: Experience - Add entry
-            addExperienceBtn.addEventListener('click', () => {
-                const div = document.createElement('div');
-                div.className = 'experience-entry mb-3';
-                div.innerHTML = `
-                    <div class="row g-3">
-                        <div class="col-12">
-                            <div class="form-floating">
-                                <input type="text" class="form-control" placeholder="Job Title">
-                                <label for="job-title">Job Title</label>
-                            </div>
-                        </div>
-                        <div class="col-6">
-                            <div class="form-floating">
-                                <input type="text" class="form-control" placeholder="Company Name">
-                                <label for="company">Company</label>
-                            </div>
-                        </div>
-                        <div class="col-6">
-                            <div class="form-floating">
-                                <input type="text" class="form-control" placeholder="Duration">
-                                <label for="duration">Duration</label>
-                            </div>
-                        </div>
-                    </div>
-                    <textarea class="form-control" rows="2"></textarea>
-                `;
-                experienceEntries.appendChild(div);
-            });
-            
-            // Step 4: Skills - Submit
-            document.querySelector('#step-4 form').addEventListener('submit', (e) => {
-                e.preventDefault();
-                const skills = skillsInput.value.split(',').map(s => s.trim()).filter(s => s.length > 0);
-                
-                // Navigate to next step
-                navigateToStep(5);
-            });
-            
-            // Step 5: Projects - Add entry
-            addProjectBtn.addEventListener('click', () => {
-                const div = document.createElement('div');
-                div.className = 'project-entry mb-3';
-                div.innerHTML = `
-                    <div class="row g-3">
-                        <div class="col-12">
-                            <div class="form-floating">
-                                <input type="text" class="form-control" placeholder="Project Name">
-                                <label for="project-name">Project Name</label>
-                            </div>
-                        </div>
-                        <div class="col-6">
-                            <div class="form-floating">
-                                <input type="text" class="form-control" placeholder="Technologies Used">
-                                <label for="project-tech">Technologies</label>
-                            </div>
-                        </div>
-                        <div class="col-6">
-                            <div class="form-floating">
-                                <input type="text" class="form-control" placeholder="Description">
-                                <label for="project-desc">Description</label>
-                            </div>
-                        </div>
-                    </div>
-                `;
-                projectEntries.appendChild(div);
-            });
-            
-            // Step 5: Projects - Submit
-            document.querySelector('#step-5 form').addEventListener('submit', async (e) => {
-                e.preventDefault();
-                
-                const projects = [];
-                document.querySelectorAll('#project-entries .project-entry').forEach(entry => {
-                    const name = entry.querySelector('input[placeholder="Project Name"]').value;
-                    const tech = entry.querySelector('input[placeholder="Technologies Used"]').value;
-                    const desc = entry.querySelector('input[placeholder="Description"]').value;
-                    if (name) {
-                        projects.push({ name, tech, desc });
-                    }
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const step = {{ step }};
+    const resumeData = {{ resume_data | tojson }};
+    const generatedResume = {{ generated_resume | tojson | safe | default('null') }};
+    const matchedJobs = {{ matched_jobs | tojson | safe | default('null') }};
+    
+    // Elements
+    const step1Form = document.getElementById('step1-form');
+    const step2Form = document.getElementById('step2-form');
+    const step3Form = document.getElementById('step3-form');
+    const step4Form = document.getElementById('step4-form');
+    const step5Form = document.getElementById('step5-form');
+    
+    // Step 1
+    if (step1Form) {
+        step1Form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = document.getElementById('step1-btn');
+            const data = {
+                name: document.getElementById('name').value,
+                email: document.getElementById('email').value,
+                phone: document.getElementById('phone').value,
+                location: document.getElementById('location').value
+            };
+            btn.disabled = true;
+            btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Saving...';
+            try {
+                const res = await fetch('{{ url_for("resume_personal") }}', {
+                    method: 'POST', headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify(data)
                 });
-                
-                // Show loading and generate resume
-                const submitBtn = document.querySelector('#step-5 button[type="submit"]');
-                const originalText = submitBtn.innerHTML;
-                submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Generating...';
-                submitBtn.disabled = true;
-                
-                // In a real app, this would be an API call to /resume-maker/generate
-                // For now, we'll simulate with a timeout
-                setTimeout(() => {
-                    // Generate resume content
-                    const skills = skillsInput.value.split(',').map(s => s.trim()).filter(s => s.length > 0);
-                    const numProjects = projects.length;
-                    
-                    let projSection = '';
-                    if (numProjects > 0) {
-                        projects.slice(0, 3).forEach((p, i) => {
-                            projSection += `**${p.name}** – ${p.desc || 'Description'}` + (p.tech ? ` – Tech: ${p.tech}` : '') + `<br>`;
-                        });
-                    } else {
-                        projSection = '• [Your Project Name] – Description of project and impact';
-                    }
-                    
-                    const resumeHTML = `
-                        <h2>${nameInput.value || 'Your Name'}</h2>
-                        <p>${phoneInput.value || ''} | ${emailInput.value || ''} | ${locationInput.value || ''}</p>
-                        
-                        <h3>Education</h3>
-                        <p>${degreeInput.value || 'BS in Computer Science'} | ${schoolInput.value || 'University'} (${graduationInput.value || '2024'})</p>
-                        
-                        <h3>Experience</h3>
-                        <p>${jobTitleInput.value || 'Software Engineer'} at ${companyInput.value || 'Company'} (${durationInput.value || '2023-2024'})</p>
-                        <p>${achievementsTextarea.value || '• Key achievements and responsibilities'}</p>
-                        
-                        <h3>Skills</h3>
-                        <p>${skills.join(', ') || 'Python, Java, JavaScript, React, SQL'}</p>
-                        
-                        <h3>Projects</h3>
-                        ${projSection}
-                    `;
-                    
-                    resumeDisplay.innerHTML = resumeHTML;
-                    
-                    // Show job matches
-                    jobsList.innerHTML = `
-                        <h5>Recommended Roles</h5>
-                        <ul class="list-unstyled">
-                            ${matchedJobs ? matchedJobs.map(j => `<li class="mb-2"><strong>${j.title}</strong> – Match: ${j.match_percentage}%</li>`).join('') : ''}
-                        </ul>
-                    `;
-                    
-                    navigateToStep(6);
-                }, 1500);
-            });
-            
-            function navigateToStep(newStep) {
-                // Update step indicators
-                stepElements.forEach((el, idx) => {
-                    if (idx < newStep - 1) {
-                        el.classList.add('step-active');
-                        el.classList.remove('step-inactive');
-                    } else {
-                        el.classList.add('step-inactive');
-                        el.classList.remove('step-active');
-                    }
-                });
-                
-                // Show/hide appropriate step content
-                document.querySelectorAll('[id^="step-"]').forEach(el => {
-                    el.style.display = 'none';
-                });
-                
-                // Re-register based on new step
-                // This is a simplified navigation - in a full app, would use AJAX
-                location.hash = `#step-${newStep}`;
-                // For this demo, just reload with new step
-                // In production, use fetch/API calls
-            }
+                const result = await res.json();
+                if (result.success) window.location.href = '{{ url_for("resume_step", step=2) }}';
+            } catch (err) { alert('Error saving. Please try again.'); }
+            finally { btn.disabled = false; btn.innerHTML = '<i class="bi bi-arrow-right me-2"></i>Next: Education'; }
         });
-    </script>
-</body>
-</html>
+    }
+    
+    // Step 2 - Education
+    if (step2Form) {
+        const addEduBtn = document.getElementById('add-education-btn');
+        const eduEntries = document.getElementById('education-entries');
+        let education = {{ resume_data.education | tojson }};
+        
+        addEduBtn.addEventListener('click', () => {
+            const degree = document.getElementById('degree').value;
+            const school = document.getElementById('school').value;
+            const graduation = document.getElementById('graduation').value;
+            if (!degree || !school || !graduation) { alert('Please fill all fields'); return; }
+            education.push({degree, school, graduation});
+            renderEducation();
+            document.getElementById('degree').value = '';
+            document.getElementById('school').value = '';
+            document.getElementById('graduation').value = '';
+        });
+        
+        function renderEducation() {
+            eduEntries.innerHTML = education.map((edu, i) => `
+                <div class="alert alert-light border mb-2 d-flex justify-content-between align-items-center">
+                    <div><strong>${edu.degree}</strong> — ${edu.school} ${edu.graduation ? `(${edu.graduation})` : ''}</div>
+                </div>
+            `).join('');
+        }
+        
+        step2Form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            if (education.length === 0) { alert('Add at least one education entry'); return; }
+            const btn = document.getElementById('step2-btn');
+            btn.disabled = true; btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Saving...';
+            try {
+                for (const edu of education) {
+                    await fetch('{{ url_for("resume_education") }}', {
+                        method: 'POST', headers: {'Content-Type': 'application/json'},
+                        body: JSON.stringify(edu)
+                    });
+                }
+                window.location.href = '{{ url_for("resume_step", step=3) }}';
+            } catch (err) { alert('Error saving. Please try again.'); }
+            finally { btn.disabled = false; btn.innerHTML = '<i class="bi bi-arrow-right me-2"></i>Next: Experience'; }
+        });
+    }
+    
+    // Step 3 - Experience
+    if (step3Form) {
+        const addExpBtn = document.getElementById('add-experience-btn');
+        const expEntries = document.getElementById('experience-entries');
+        let experience = {{ resume_data.experience | tojson }};
+        
+        addExpBtn.addEventListener('click', () => {
+            const title = document.getElementById('job-title').value;
+            const company = document.getElementById('company').value;
+            const duration = document.getElementById('duration').value;
+            const achievements = document.getElementById('achievements').value;
+            if (!title || !company || !duration || !achievements) { alert('Please fill all fields'); return; }
+            const bullets = achievements.split('\n').map(b => b.replace(/^[•\-\s]+/, '')).filter(b => b);
+            experience.push({title, company, duration, bullets});
+            renderExperience();
+            document.getElementById('job-title').value = '';
+            document.getElementById('company').value = '';
+            document.getElementById('duration').value = '';
+            document.getElementById('achievements').value = '';
+        });
+        
+        function renderExperience() {
+            expEntries.innerHTML = experience.map((exp, i) => `
+                <div class="alert alert-light border mb-2">
+                    <strong>${exp.title}</strong> at ${exp.company} (${exp.duration})
+                    <br><small>${exp.bullets[0] || ''}</small>
+                </div>
+            `).join('');
+        }
+        
+        step3Form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            if (experience.length === 0) { alert('Add at least one experience entry'); return; }
+            const btn = document.getElementById('step3-btn');
+            btn.disabled = true; btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Saving...';
+            try {
+                for (const exp of experience) {
+                    await fetch('{{ url_for("resume_experience") }}', {
+                        method: 'POST', headers: {'Content-Type': 'application/json'},
+                        body: JSON.stringify(exp)
+                    });
+                }
+                window.location.href = '{{ url_for("resume_step", step=4) }}';
+            } catch (err) { alert('Error saving. Please try again.'); }
+            finally { btn.disabled = false; btn.innerHTML = '<i class="bi bi-arrow-right me-2"></i>Next: Skills'; }
+        });
+    }
+    
+    // Step 4 - Skills
+    if (step4Form) {
+        step4Form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const skills = document.getElementById('skills-input').value.split(',').map(s => s.trim()).filter(s => s);
+            if (skills.length === 0) { alert('Please enter at least one skill'); return; }
+            const btn = document.getElementById('step4-btn');
+            btn.disabled = true; btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Saving...';
+            try {
+                await fetch('{{ url_for("resume_skills") }}', {
+                    method: 'POST', headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({skills})
+                });
+                window.location.href = '{{ url_for("resume_step", step=5) }}';
+            } catch (err) { alert('Error saving. Please try again.'); }
+            finally { btn.disabled = false; btn.innerHTML = '<i class="bi bi-arrow-right me-2"></i>Next: Projects'; }
+        });
+    }
+    
+    // Step 5 - Projects
+    if (step5Form) {
+        const addProjBtn = document.getElementById('add-project-btn');
+        const projEntries = document.getElementById('project-entries');
+        let projects = {{ resume_data.projects | tojson }};
+        
+        addProjBtn.addEventListener('click', () => {
+            const name = document.getElementById('project-name').value;
+            const tech = document.getElementById('project-tech').value;
+            const desc = document.getElementById('project-desc').value;
+            if (!name || !tech || !desc) { alert('Please fill all fields'); return; }
+            projects.push({name, tech, description: desc});
+            renderProjects();
+            document.getElementById('project-name').value = '';
+            document.getElementById('project-tech').value = '';
+            document.getElementById('project-desc').value = '';
+        });
+        
+        function renderProjects() {
+            projEntries.innerHTML = projects.map((proj, i) => `
+                <div class="alert alert-light border mb-2">
+                    <strong>${proj.name}</strong> — ${proj.tech}
+                    <br><small>${proj.description}</small>
+                </div>
+            `).join('');
+        }
+        
+        step5Form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            if (projects.length === 0) { alert('Add at least one project'); return; }
+            const btn = document.getElementById('step5-btn');
+            btn.disabled = true; btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Generating...';
+            try {
+                for (const proj of projects) {
+                    await fetch('{{ url_for("resume_projects") }}', {
+                        method: 'POST', headers: {'Content-Type': 'application/json'},
+                        body: JSON.stringify(proj)
+                    });
+                }
+                // Generate resume
+                const genRes = await fetch('{{ url_for("resume_generate") }}', { method: 'POST', headers: {'Content-Type': 'application/json'} });
+                const genData = await genRes.json();
+                if (genData.success) {
+                    // Display resume
+                    const display = document.getElementById('resume-display');
+                    if (display) display.textContent = genData.resume;
+                    // Display jobs
+                    const jobsList = document.getElementById('jobs-list');
+                    if (jobsList) {
+                        jobsList.innerHTML = genData.matched_jobs.map(job => `
+                            <div class="col-md-6 col-lg-4">
+                                <div class="job-card card h-100 border-0 shadow-sm">
+                                    <div class="card-body p-3">
+                                        <div class="d-flex justify-content-between align-items-start mb-2">
+                                            <h6 class="fw-bold mb-0">${job.title}</h6>
+                                            <span class="badge bg-success">${job.match_percentage}% Match</span>
+                                        </div>
+                                        <p class="text-muted small mb-2">${job.description}</p>
+                                        <small class="text-muted"><i class="bi bi-building me-1"></i>${job.companies.join(', ')}</small>
+                                        <br><small class="text-muted"><i class="bi bi-currency-dollar me-1"></i>${job.salary}</small>
+                                    </div>
+                                </div>
+                            </div>
+                        `).join('');
+                    }
+                    // Scroll to result
+                    document.getElementById('resume-display')?.scrollIntoView({behavior: 'smooth'});
+                }
+            } catch (err) { alert('Error generating resume. Please try again.'); }
+            finally { btn.disabled = false; btn.innerHTML = '<i class="bi bi-magic me-2"></i>Generate Resume'; }
+        });
+    }
+    
+    // Download/Copy functions
+    window.downloadResume = function() {
+        const content = document.getElementById('resume-display')?.textContent || '';
+        if (!content) return alert('No resume to download');
+        const blob = new Blob([content], { type: 'text/plain' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url; a.download = 'engineering_resume.txt';
+        document.body.appendChild(a); a.click(); document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+    };
+    
+    window.copyResume = function() {
+        const content = document.getElementById('resume-display')?.textContent || '';
+        if (!content) return;
+        navigator.clipboard.writeText(content).then(() => {
+            const btn = event.target.closest('button');
+            const orig = btn.innerHTML;
+            btn.innerHTML = '<i class="bi bi-check me-2"></i>Copied!';
+            btn.classList.replace('btn-outline-primary', 'btn-success');
+            setTimeout(() => { btn.innerHTML = orig; btn.classList.replace('btn-success', 'btn-outline-primary'); }, 2000);
+        });
+    };
+});
+</script>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+.step-item { position: relative; z-index: 1; }
+.step-circle {
+    width: 40px; height: 40px; border-radius: 50%; margin: 0 auto;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: bold; color: white; background: #dee2e6;
+    transition: all 0.3s;
+}
+.step-circle.active { background: #0d6efd; box-shadow: 0 0 0 4px rgba(13,110,253,0.25); }
+.step-circle.completed { background: #198754; }
+.step-circle.completed span::before { content: "\2713"; }
+.step-circle.pending { background: #dee2e6; color: #6c757d; }
+.step-line {
+    position: absolute; top: 20px; left: 50%; right: 50%; height: 3px;
+    background: #dee2e6; z-index: 0; transition: background 0.3s;
+}
+.step-line.completed { background: #198754; }
+.step-label { white-space: nowrap; color: #6c757d; }
+.step-circle.active + .step-label { color: #0d6efd; font-weight: 600; }
+.step-circle.completed + .step-label { color: #198754; }
+
+.job-card { transition: transform 0.2s, box-shadow 0.2s; border-left: 4px solid var(--bs-primary); }
+.job-card:hover { transform: translateX(4px); box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
+
+.alert-light { background: #f8f9fa; border-color: #dee2e6; }
+</style>
+{% endblock %}
