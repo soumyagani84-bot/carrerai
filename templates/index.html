@@ -1,0 +1,100 @@
+{% extends 'base.html' %}
+
+{% block title %}CareerPilot AI - Dashboard{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8 col-md-10">
+            <div class="text-center mb-5">
+                <h1 class="display-4 fw-bold mb-3">Welcome to CareerPilot AI</h1>
+                <p class="lead text-muted">Your engineering career coach and resume builder</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4 justify-content-center">
+        <!-- Career Guidance Card -->
+        <div class="col-md-6 col-lg-4">
+            <div class="career-card card h-100 border-0 shadow-sm text-center overflow-hidden">
+                <div class="card-body p-5">
+                    <div class="feature-icon mb-4">
+                        <i class="bi bi-chat-dots fs-1 text-primary"></i>
+                    </div>
+                    <h3 class="card-title fw-bold mb-3">Career Guidance Chatbot</h3>
+                    <p class="card-text text-muted mb-4">Answer 10 simple questions about your education, skills, preferences, and goals. Our chatbot will then recommend the best engineering career paths for you, including personalized learning suggestions and job market insights.</p>
+                    <a href="{{ url_for('career_guidance') }}" class="btn btn-primary btn-lg px-4 w-100">
+                        <i class="bi bi-arrow-right me-2"></i>Start Career Guidance
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Resume Maker Card -->
+        <div class="col-md-6 col-lg-4">
+            <div class="resume-card card h-100 border-0 shadow-sm text-center overflow-hidden">
+                <div class="card-body p-5">
+                    <div class="feature-icon mb-4">
+                        <i class="bi bi-file-text me-2 fs-1 text-success"></i>
+                    </div>
+                    <h3 class="card-title fw-bold mb-3">Resume Maker</h3>
+                    <p class="card-text text-muted mb-4">Build a professional engineering resume in 5 easy steps. Fill in your personal info, education, work experience, skills, and projects. Get a polished engineering-format resume instantly, plus job recommendations matching your profile.</p>
+                    <a href="{{ url_for('resume_maker') }}" class="btn btn-success btn-lg px-4 w-100">
+                        <i class="bi bi-arrow-right me-2"></i>Create Resume
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mt-5">
+        <div class="col-12">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body p-4">
+                    <h4 class="fw-bold mb-3"><i class="bi bi-info-circle me-2"></i>What Can CareerPilot Do?</h4>
+                    <div row g-3">
+                        <div class="col-md-4">
+                            <p class="mb-0"><i class="bi bi-rocket-meet me-2"></i>Personalized career guidance based on your unique profile and preferences</p>
+                        </div>
+                        <div class="col-md-4">
+                            <p class="mb-0"><i class="bi bi-file-text me-2"></i>Engineering resume format with standard professional layout</p>
+                        </div>
+                        <div class="col-md-4">
+                            <p class="mb-0"><i class="bi bi-briefcase me-2"></i>Smart job matching that connects your skills to open positions</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+.career-card {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+}
+.career-card .card-title,
+.career-card p {
+    color: white !important;
+}
+.career-card .btn-primary {
+    background: white;
+    color: #667eea;
+}
+.resume-card {
+    background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+    color: white;
+}
+.resume-card .card-title,
+.resume-card p {
+    color: white !important;
+}
+.resume-card .btn-success {
+    background: white;
+    color: #4facfe;
+}
+</style>
+{% endblock %}
