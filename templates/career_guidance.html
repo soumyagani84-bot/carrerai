@@ -75,7 +75,7 @@
 document.addEventListener('DOMContentLoaded', () => {
     const currentIndex = {{ current_index }};
     const total = {{ total }};
-    const question = {{ question | tojson }};
+    let question = {{ question | tojson }};
     
     const questionText = document.getElementById('question-text');
     const submitBtn = document.getElementById('submit-btn');

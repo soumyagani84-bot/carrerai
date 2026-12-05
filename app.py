@@ -44,7 +44,7 @@ ENGINEERING_JOBS = {
     }
 }
 
-# 10 Career Guidance Questions
+# 10 Career Guidance Questions (UNCHANGED)
 CAREER_QUESTIONS = [
     {
         'id': 1,
@@ -195,11 +195,487 @@ def match_jobs_skills(skills):
                 'match_percentage': match_pct,
                 'companies': job['companies'][:3],
                 'salary': job['avg_salary'],
-                'description': job['description']
+                'description': job['description'],
+                'required_skills': job['skills'][:8]
             })
     
     matched.sort(key=lambda x: x['match_percentage'], reverse=True)
     return matched[:5]
+
+def generate_professional_resume(data):
+    """Generate a professional HTML resume"""
+    personal = data.get('personal', {})
+    name = personal.get('name', 'Your Name')
+    email = personal.get('email', 'email@example.com')
+    phone = personal.get('phone', '123-456-7890')
+    location = personal.get('location', 'City, State')
+    linkedin = personal.get('linkedin', '')
+    github = personal.get('github', '')
+    portfolio = personal.get('portfolio', '')
+    
+    # Professional Summary
+    skills_list = data.get('skills', [])
+    top_skills = ', '.join(skills_list[:8]) if skills_list else 'Various technologies'
+    summary = f"Results-driven software engineer with expertise in {top_skills}. Proven track record of delivering scalable solutions, optimizing system performance, and collaborating with cross-functional teams to drive technical innovation. Passionate about clean code, modern architectures, and continuous learning."
+    
+    # Education
+    education_html = ''
+    for edu in data.get('education', []):
+        degree = edu.get('degree', '')
+        school = edu.get('school', '')
+        grad = edu.get('graduation', '')
+        gpa = edu.get('gpa', '')
+        if degree and school:
+            education_html += f"""
+            <div class="education-item">
+                <div class="edu-header">
+                    <span class="degree">{degree}</span>
+                    <span class="graduation">{grad}</span>
+                </div>
+                <div class="school">{school}</div>
+                {f'<div class="gpa">GPA: {gpa}</div>' if gpa else ''}
+            </div>"""
+    
+    if not education_html:
+        education_html = '<div class="education-item"><div class="edu-header"><span class="degree">Bachelor of Science in Computer Science</span><span class="graduation">2024</span></div><div class="school">University Name</div></div>'
+    
+    # Technical Skills - grouped by category
+    skills = data.get('skills', [])
+    skill_categories = {
+        'Languages': [],
+        'Frameworks & Libraries': [],
+        'Databases & Storage': [],
+        'Cloud & DevOps': [],
+        'Tools & Others': []
+    }
+    
+    lang_keywords = ['python', 'java', 'javascript', 'typescript', 'c++', 'c#', 'go', 'rust', 'swift', 'kotlin', 'php', 'ruby', 'scala', 'r', 'sql', 'html', 'css']
+    fw_keywords = ['react', 'vue', 'angular', 'node.js', 'express', 'django', 'flask', 'spring', 'rails', 'laravel', 'next.js', 'nuxt', 'svelte', 'jquery', 'bootstrap', 'tailwind', 'material-ui']
+    db_keywords = ['postgresql', 'mysql', 'mongodb', 'redis', 'elasticsearch', 'dynamodb', 'cassandra', 'sqlite', 'oracle', 'sql server', 'firebase', 'supabase']
+    cloud_keywords = ['aws', 'azure', 'gcp', 'docker', 'kubernetes', 'terraform', 'ci/cd', 'jenkins', 'github actions', 'gitlab ci', 'circleci', 'ansible', 'prometheus', 'grafana', 'linux', 'nginx']
+    
+    for skill in skills:
+        skill_lower = skill.lower()
+        if any(k in skill_lower for k in lang_keywords):
+            skill_categories['Languages'].append(skill)
+        elif any(k in skill_lower for k in fw_keywords):
+            skill_categories['Frameworks & Libraries'].append(skill)
+        elif any(k in skill_lower for k in db_keywords):
+            skill_categories['Databases & Storage'].append(skill)
+        elif any(k in skill_lower for k in cloud_keywords):
+            skill_categories['Cloud & DevOps'].append(skill)
+        else:
+            skill_categories['Tools & Others'].append(skill)
+    
+    skills_html = ''
+    for category, items in skill_categories.items():
+        if items:
+            skills_html += f"""
+            <div class="skill-category">
+                <h4>{category}</h4>
+                <div class="skill-tags">
+                    {''.join([f'<span class="skill-tag">{item}</span>' for item in items])}
+                </div>
+            </div>"""
+    
+    if not skills_html:
+        skills_html = '<div class="skill-category"><h4>Technical Skills</h4><div class="skill-tags"><span class="skill-tag">Add skills in Step 3</span></div></div>'
+    
+    # Work Experience
+    experience_html = ''
+    for exp in data.get('experience', []):
+        title = exp.get('title', '')
+        company = exp.get('company', '')
+        duration = exp.get('duration', '')
+        location_exp = exp.get('location', '')
+        bullets = exp.get('bullets', [])
+        if title and company:
+            bullet_html = ''.join([f'<li>{b}</li>' for b in bullets[:6]]) if bullets else '<li>Describe your key achievements and responsibilities</li>'
+            experience_html += f"""
+            <div class="experience-item">
+                <div class="exp-header">
+                    <div>
+                        <div class="job-title">{title}</div>
+                        <div class="company">{company}{f' · {location_exp}' if location_exp else ''}</div>
+                    </div>
+                    <span class="duration">{duration}</span>
+                </div>
+                <ul class="bullets">
+                    {bullet_html}
+                </ul>
+            </div>"""
+    
+    if not experience_html:
+        experience_html = """
+        <div class="experience-item">
+            <div class="exp-header">
+                <div>
+                    <div class="job-title">Software Engineer</div>
+                    <div class="company">Company Name</div>
+                </div>
+                <span class="duration">2023 - Present</span>
+            </div>
+            <ul class="bullets">
+                <li>Describe your key achievements and responsibilities</li>
+                <li>Quantify impact with metrics where possible</li>
+            </ul>
+        </div>"""
+    
+    # Projects
+    projects_html = ''
+    for proj in data.get('projects', []):
+        p_name = proj.get('name', '')
+        p_desc = proj.get('description', '')
+        p_tech = proj.get('technologies', '')
+        p_link = proj.get('link', '')
+        if p_name:
+            projects_html += f"""
+            <div class="project-item">
+                <div class="project-header">
+                    <h4>{p_name}</h4>
+                    {f'<a href="{p_link}" target="_blank" class="project-link"><i class="bi bi-box-arrow-up-right"></i></a>' if p_link else ''}
+                </div>
+                <p class="project-desc">{p_desc}</p>
+                {f'<div class="project-tech">Technologies: {p_tech}</div>' if p_tech else ''}
+            </div>"""
+    
+    if not projects_html:
+        projects_html = """
+        <div class="project-item">
+            <div class="project-header">
+                <h4>Project Name</h4>
+            </div>
+            <p class="project-desc">Describe your project, the problem it solves, and your role.</p>
+            <div class="project-tech">Technologies: Python, React, PostgreSQL</div>
+        </div>"""
+    
+    # Contact links
+    contact_links = []
+    if email:
+        contact_links.append(f'<a href="mailto:{email}" class="contact-link"><i class="bi bi-envelope"></i> {email}</a>')
+    if phone:
+        contact_links.append(f'<a href="tel:{phone}" class="contact-link"><i class="bi bi-phone"></i> {phone}</a>')
+    if location:
+        contact_links.append(f'<span class="contact-link"><i class="bi bi-geo-alt"></i> {location}</span>')
+    if linkedin:
+        contact_links.append(f'<a href="{linkedin}" target="_blank" class="contact-link"><i class="bi bi-linkedin"></i> LinkedIn</a>')
+    if github:
+        contact_links.append(f'<a href="{github}" target="_blank" class="contact-link"><i class="bi bi-github"></i> GitHub</a>')
+    if portfolio:
+        contact_links.append(f'<a href="{portfolio}" target="_blank" class="contact-link"><i class="bi bi-globe"></i> Portfolio</a>')
+    
+    # Build complete HTML resume
+    resume_html = f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{name} - Resume</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {{
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }}
+        body {{
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            line-height: 1.6;
+            color: #1a1a2e;
+            background: #ffffff;
+            font-size: 14px;
+        }}
+        .resume-container {{
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 40px;
+            background: #ffffff;
+        }}
+        /* Header */
+        .header {{
+            text-align: center;
+            margin-bottom: 32px;
+            padding-bottom: 24px;
+            border-bottom: 2px solid #1e3a5f;
+        }}
+        .name {{
+            font-size: 32px;
+            font-weight: 700;
+            color: #1e3a5f;
+            letter-spacing: -0.5px;
+            margin-bottom: 8px;
+        }}
+        .contact-info {{
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 16px;
+            font-size: 13px;
+            color: #4a5568;
+        }}
+        .contact-link {{
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            color: #2b6cb0;
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.2s;
+        }}
+        .contact-link:hover {{
+            color: #1e3a5f;
+        }}
+        .contact-link:not(a) {{
+            color: #4a5568;
+        }}
+        /* Sections */
+        .section {{
+            margin-bottom: 28px;
+        }}
+        .section-title {{
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            color: #1e3a5f;
+            margin-bottom: 16px;
+            padding-bottom: 8px;
+            border-bottom: 2px solid #e2e8f0;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }}
+        .section-title i {{
+            color: #2b6cb0;
+            font-size: 18px;
+        }}
+        /* Summary */
+        .summary-text {{
+            font-size: 14px;
+            line-height: 1.7;
+            color: #2d3748;
+        }}
+        /* Education */
+        .education-item {{
+            margin-bottom: 16px;
+            padding-left: 16px;
+            border-left: 3px solid #2b6cb0;
+        }}
+        .edu-header {{
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            margin-bottom: 4px;
+        }}
+        .degree {{
+            font-weight: 600;
+            font-size: 14px;
+            color: #1a1a2e;
+        }}
+        .graduation {{
+            font-size: 13px;
+            color: #718096;
+            font-weight: 500;
+        }}
+        .school {{
+            font-size: 13px;
+            color: #4a5568;
+            margin-bottom: 2px;
+        }}
+        .gpa {{
+            font-size: 12px;
+            color: #2b6cb0;
+            font-weight: 500;
+        }}
+        /* Skills */
+        .skills-grid {{
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+        }}
+        .skill-category {{
+            background: #f7fafc;
+            padding: 16px;
+            border-radius: 8px;
+            border: 1px solid #e2e8f0;
+        }}
+        .skill-category h4 {{
+            font-size: 12px;
+            font-weight: 600;
+            color: #2b6cb0;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 10px;
+        }}
+        .skill-tags {{
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }}
+        .skill-tag {{
+            background: #ebf4ff;
+            color: #2b6cb0;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 500;
+        }}
+        /* Experience */
+        .experience-item {{
+            margin-bottom: 20px;
+            padding-left: 16px;
+            border-left: 3px solid #2b6cb0;
+        }}
+        .exp-header {{
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 10px;
+            flex-wrap: wrap;
+            gap: 8px;
+        }}
+        .job-title {{
+            font-size: 15px;
+            font-weight: 600;
+            color: #1a1a2e;
+        }}
+        .company {{
+            font-size: 13px;
+            color: #4a5568;
+            margin-top: 2px;
+        }}
+        .duration {{
+            font-size: 12px;
+            font-weight: 500;
+            color: #2b6cb0;
+            background: #ebf4ff;
+            padding: 4px 10px;
+            border-radius: 20px;
+            white-space: nowrap;
+        }}
+        .bullets {{
+            list-style: none;
+            padding: 0;
+        }}
+        .bullets li {{
+            position: relative;
+            padding-left: 18px;
+            margin-bottom: 6px;
+            font-size: 13px;
+            color: #2d3748;
+            line-height: 1.6;
+        }}
+        .bullets li::before {{
+            content: '▸';
+            position: absolute;
+            left: 0;
+            color: #2b6cb0;
+            font-weight: bold;
+        }}
+        /* Projects */
+        .project-item {{
+            margin-bottom: 16px;
+            padding: 16px;
+            background: #f7fafc;
+            border-radius: 8px;
+            border: 1px solid #e2e8f0;
+        }}
+        .project-header {{
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }}
+        .project-header h4 {{
+            font-size: 14px;
+            font-weight: 600;
+            color: #1a1a2e;
+        }}
+        .project-link {{
+            color: #2b6cb0;
+            font-size: 14px;
+            transition: color 0.2s;
+        }}
+        .project-link:hover {{
+            color: #1e3a5f;
+        }}
+        .project-desc {{
+            font-size: 13px;
+            color: #4a5568;
+            line-height: 1.6;
+            margin-bottom: 8px;
+        }}
+        .project-tech {{
+            font-size: 12px;
+            color: #718096;
+            font-style: italic;
+        }}
+        /* Print styles */
+        @media print {{
+            .resume-container {{
+                padding: 0;
+                max-width: none;
+            }}
+            .no-print {{
+                display: none !important;
+            }}
+            body {{
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }}
+            .section-title {{
+                border-bottom-color: #1e3a5f;
+            }}
+        }}
+    </style>
+</head>
+<body>
+    <div class="resume-container">
+        <!-- Header -->
+        <header class="header">
+            <h1 class="name">{name}</h1>
+            <div class="contact-info">
+                {''.join(contact_links)}
+            </div>
+        </header>
+
+        <!-- Professional Summary -->
+        <section class="section">
+            <h2 class="section-title"><i class="bi bi-person-lines-fill"></i> Professional Summary</h2>
+            <p class="summary-text">{summary}</p>
+        </section>
+
+        <!-- Technical Skills -->
+        <section class="section">
+            <h2 class="section-title"><i class="bi bi-cpu"></i> Technical Skills</h2>
+            <div class="skills-grid">
+                {skills_html}
+            </div>
+        </section>
+
+        <!-- Work Experience -->
+        <section class="section">
+            <h2 class="section-title"><i class="bi bi-briefcase"></i> Work Experience</h2>
+            {experience_html}
+        </section>
+
+        <!-- Projects -->
+        <section class="section">
+            <h2 class="section-title"><i class="bi bi-folder"></i> Projects</h2>
+            {projects_html}
+        </section>
+
+        <!-- Education -->
+        <section class="section">
+            <h2 class="section-title"><i class="bi bi-mortarboard"></i> Education</h2>
+            {education_html}
+        </section>
+    </div>
+</body>
+</html>"""
+    
+    return resume_html
 
 # ===== ROUTES =====
 
@@ -209,7 +685,7 @@ def dashboard():
     flask_session.clear()
     return render_template('index.html')
 
-# ===== CAREER GUIDANCE CHATBOT =====
+# ===== CAREER GUIDANCE CHATBOT (UNCHANGED) =====
 
 @app.route('/career-guidance')
 def career_guidance():
@@ -280,7 +756,7 @@ def career_restart():
     flask_session.pop('career_guidance', None)
     return jsonify({'success': True, 'redirect': url_for('career_guidance')})
 
-# ===== RESUME MAKER =====
+# ===== RESUME MAKER (4 STEPS) =====
 
 @app.route('/resume-maker')
 def resume_maker():
@@ -289,34 +765,43 @@ def resume_maker():
         flask_session['resume_data'] = {
             'personal': {},
             'education': [],
-            'experience': [],
             'skills': [],
-            'projects': []
+            'experience': [],  # Combined work experience
+            'projects': []     # Projects
         }
     flask_session['resume_step'] = 1
     return render_template('resume_maker.html', 
                          step=1, 
                          resume_data=flask_session['resume_data'],
-                         generated_resume=None,
-                         matched_jobs=None)
+                         generated_resume=flask_session.get('generated_resume'),
+                         matched_jobs=flask_session.get('matched_jobs'))
 
 @app.route('/resume-maker/step/<int:step>')
 def resume_step(step):
-    """Show specific step of resume maker"""
+    """Show specific step of resume maker (1-4)"""
     if 'resume_data' not in flask_session:
-        flask_session['resume_data'] = {'personal': {}, 'education': [], 'experience': [], 'skills': [], 'projects': []}
+        flask_session['resume_data'] = {'personal': {}, 'education': [], 'skills': [], 'experience': [], 'projects': []}
     flask_session['resume_step'] = step
+    
+    # For step 4, regenerate resume from session data (avoids cookie size limit)
+    generated_resume = None
+    matched_jobs = None
+    if step == 4 and flask_session.get('resume_data'):
+        data = flask_session['resume_data']
+        generated_resume = generate_professional_resume(data)
+        matched_jobs = match_jobs_skills(data.get('skills', []))
+    
     return render_template('resume_maker.html', 
                          step=step, 
                          resume_data=flask_session['resume_data'],
-                         generated_resume=None,
-                         matched_jobs=None)
+                         generated_resume=generated_resume,
+                         matched_jobs=matched_jobs)
 
 @app.route('/resume-maker/personal', methods=['POST'])
 def resume_personal():
     data = request.get_json()
     if 'resume_data' not in flask_session:
-        flask_session['resume_data'] = {'personal': {}, 'education': [], 'experience': [], 'skills': [], 'projects': []}
+        flask_session['resume_data'] = {'personal': {}, 'education': [], 'skills': [], 'experience': [], 'projects': []}
     flask_session['resume_data']['personal'] = data
     flask_session.modified = True
     return jsonify({'success': True, 'next_step': 2})
@@ -325,43 +810,42 @@ def resume_personal():
 def resume_education():
     data = request.get_json()
     if 'resume_data' not in flask_session:
-        flask_session['resume_data'] = {'personal': {}, 'education': [], 'experience': [], 'skills': [], 'projects': []}
+        flask_session['resume_data'] = {'personal': {}, 'education': [], 'skills': [], 'experience': [], 'projects': []}
     if 'education' not in flask_session['resume_data']:
         flask_session['resume_data']['education'] = []
     flask_session['resume_data']['education'].append(data)
     flask_session.modified = True
-    return jsonify({'success': True, 'next_step': 3})
+    return jsonify({'success': True})
 
 @app.route('/resume-maker/experience', methods=['POST'])
 def resume_experience():
+    """Combined endpoint for work experience and projects (Step 2 & 3)"""
     data = request.get_json()
     if 'resume_data' not in flask_session:
-        flask_session['resume_data'] = {'personal': {}, 'education': [], 'experience': [], 'skills': [], 'projects': []}
-    if 'experience' not in flask_session['resume_data']:
-        flask_session['resume_data']['experience'] = []
-    flask_session['resume_data']['experience'].append(data)
+        flask_session['resume_data'] = {'personal': {}, 'education': [], 'skills': [], 'experience': [], 'projects': []}
+    
+    exp_type = data.get('type', 'experience')  # 'experience' or 'project'
+    
+    if exp_type == 'project':
+        if 'projects' not in flask_session['resume_data']:
+            flask_session['resume_data']['projects'] = []
+        flask_session['resume_data']['projects'].append(data)
+    else:
+        if 'experience' not in flask_session['resume_data']:
+            flask_session['resume_data']['experience'] = []
+        flask_session['resume_data']['experience'].append(data)
+    
     flask_session.modified = True
-    return jsonify({'success': True, 'next_step': 4})
+    return jsonify({'success': True})
 
 @app.route('/resume-maker/skills', methods=['POST'])
 def resume_skills():
     data = request.get_json()
     if 'resume_data' not in flask_session:
-        flask_session['resume_data'] = {'personal': {}, 'education': [], 'experience': [], 'skills': [], 'projects': []}
+        flask_session['resume_data'] = {'personal': {}, 'education': [], 'skills': [], 'experience': [], 'projects': []}
     flask_session['resume_data']['skills'] = data.get('skills', [])
     flask_session.modified = True
-    return jsonify({'success': True, 'next_step': 5})
-
-@app.route('/resume-maker/projects', methods=['POST'])
-def resume_projects():
-    data = request.get_json()
-    if 'resume_data' not in flask_session:
-        flask_session['resume_data'] = {'personal': {}, 'education': [], 'experience': [], 'skills': [], 'projects': []}
-    if 'projects' not in flask_session['resume_data']:
-        flask_session['resume_data']['projects'] = []
-    flask_session['resume_data']['projects'].append(data)
-    flask_session.modified = True
-    return jsonify({'success': True, 'next_step': 6})
+    return jsonify({'success': True})
 
 @app.route('/resume-maker/generate', methods=['POST'])
 def resume_generate():
@@ -370,100 +854,21 @@ def resume_generate():
     
     data = flask_session['resume_data']
     
-    personal = data.get('personal', {})
-    name = personal.get('name', 'Your Name')
-    email = personal.get('email', 'email@example.com')
-    phone = personal.get('phone', '123-456-7890')
-    location = personal.get('location', 'City, State')
+    # Generate professional HTML resume
+    resume_html = generate_professional_resume(data)
     
-    edu_parts = []
-    for edu in data.get('education', []):
-        degree = edu.get('degree', '')
-        school = edu.get('school', '')
-        grad = edu.get('graduation', '')
-        if degree and school:
-            edu_parts.append(f"{degree} | {school}" + (f" — {grad}" if grad else ""))
-    
-    exp_parts = []
-    for exp in data.get('experience', []):
-        title = exp.get('title', '')
-        company = exp.get('company', '')
-        duration = exp.get('duration', '')
-        bullets = exp.get('bullets', [])
-        if title and company:
-            bullet_text = '\n'.join([f"• {b}" for b in bullets[:5]]) if bullets else "• Responsible for key responsibilities"
-            exp_parts.append(f"{title} at {company} ({duration})\n{bullet_text}")
-    
-    skills = ', '.join(data.get('skills', [])[:12])
-    
-    proj_parts = []
-    for proj in data.get('projects', []):
-        p_name = proj.get('name', '')
-        p_desc = proj.get('description', '')
-        p_tech = proj.get('technologies', '')
-        if p_name:
-            proj_parts.append(f"**{p_name}**{f' – {p_desc}' if p_desc else ''}{f' (Tech: {p_tech})' if p_tech else ''}")
-    
+    # Job matching
     matched_jobs = match_jobs_skills(data.get('skills', []))
     
-    resume_text = f"""============================================================
-                        ENGINEERING RESUME
-============================================================
-
-{name}
-{phone} | {email} | {location}
-
-============================================================
-PROFESSIONAL SUMMARY
-============================================================
-
-Results-oriented engineering professional with expertise in 
-{skills}. Proven experience in developing and implementing 
-engineering solutions that drive results.
-
-============================================================
-EDUCATION
-============================================================
-{chr(10).join(edu_parts) if edu_parts else "• Bachelor of Science in Computer Science | University Name"}
-
-============================================================
-PROFESSIONAL EXPERIENCE
-============================================================
-{chr(10).join(exp_parts) if exp_parts else "• Software Engineer Intern | Tech Company | 2023-2024\n• Developed and maintained software applications"}
-
-============================================================
-TECHNICAL SKILLS
-============================================================
-{skills}
-
-============================================================
-PROJECTS
-============================================================
-{chr(10).join(proj_parts) if proj_parts else "• [Your Project Name]\n  Description of project and impact\n  Technologies used."}
-
-============================================================
-CAREER OBJECTIVES
-============================================================
-Seeking a challenging engineering position where I can utilize my skills and contribute to innovative projects.
-"""
-    
-    flask_session['generated_resume'] = resume_text
+    flask_session['generated_resume'] = resume_html
     flask_session['matched_jobs'] = matched_jobs
+    flask_session.modified = True
     
     return jsonify({
         'success': True,
-        'resume': resume_text,
+        'resume': resume_html,
         'matched_jobs': matched_jobs
     })
-
-@app.route('/resume-maker/result')
-def resume_result():
-    """Show generated resume and job matches"""
-    if 'generated_resume' not in flask_session:
-        return redirect(url_for('resume_maker'))
-    return render_template('resume_result.html', 
-                         resume=flask_session['generated_resume'],
-                         jobs=flask_session.get('matched_jobs', []))
 
 @app.route('/resume-maker/restart', methods=['POST'])
 def resume_restart():
